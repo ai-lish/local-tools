@@ -1571,7 +1571,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.11.20.4",
+      "version": "2026.11.22.1",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -1808,7 +1808,7 @@
     {
       "id": "pdf-marking",
       "title": "PDF 閱卷及批改工具",
-      "version": "2026.11.20.3",
+      "version": "2026.11.22.1",
       "entry": "tools/pdf-marking/index.html",
       "entries": [
         "tools/pdf-marking/index.html"
@@ -2026,7 +2026,7 @@
     {
       "id": "pdf-marking-choice",
       "title": "批改 PDF（選擇題）",
-      "version": "2026.11.20.3",
+      "version": "2026.11.22.1",
       "entry": "tools/pdf-marking/index.html",
       "entries": [
         "tools/pdf-marking/index.html"

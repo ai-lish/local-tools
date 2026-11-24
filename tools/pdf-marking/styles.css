@@ -509,7 +509,11 @@ footer { padding: 12px 0; color: var(--muted); font-size: 11px; text-align: cent
 .appeal-crop-frame #appeal-standard-answer-overlay { z-index: 2; }
 .appeal-crop-frame #appeal-crop-overlay { z-index: 1; }
 .choice-wizard-panel[data-wizard-panel="5"] #choice-stage { max-height: 450px; overflow: auto; cursor: zoom-in; }
-.choice-wizard-panel[data-wizard-panel="5"] #choice-stage canvas { max-height: 430px; width: auto; max-width: 100%; object-fit: contain; }
+.choice-stage-frame { position: relative; width: 100%; line-height: 0; }
+.choice-stage-frame canvas { display: block; width: 100%; height: auto; }
+.choice-stage-frame .pdf-overlay { position: absolute; inset: 0; overflow: hidden; }
+.choice-wizard-panel[data-wizard-panel="5"] #choice-stage .choice-stage-frame { width: max-content; max-width: 100%; margin: auto; }
+.choice-wizard-panel[data-wizard-panel="5"] #choice-stage canvas { max-height: 430px; width: auto; max-width: 100%; }
 .choice-page-zoom-dialog { width: min(96vw, 1180px); max-width: 96vw; max-height: 92vh; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .choice-page-zoom-dialog::backdrop { background: rgba(15, 27, 38, .7); }
 .choice-page-zoom-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }

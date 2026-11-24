@@ -1002,7 +1002,17 @@
       alignmentOverlay.draw(svg, geometry, template, pageRecord, viewport);
       overlay.append(svg);
     }
-    stage.replaceChildren(canvas, overlay);
+    var frame = choiceStageFrame(canvas);
+    frame.append(overlay);
+    stage.replaceChildren(frame);
+  }
+
+  // Wraps a page canvas so it keeps its aspect ratio (and any overlay stays aligned) in every stage layout.
+  function choiceStageFrame(canvas) {
+    var frame = document.createElement("div");
+    frame.className = "choice-stage-frame";
+    frame.append(canvas);
+    return frame;
   }
 
   function reviewRows(page) {
@@ -1511,11 +1521,11 @@
     var statsEntries = browsing ? pageEntries : current && current.kind !== "page" ? focusPageEntries(current.pageNumber) : pageEntries;
     var browseIndex = browsing ? pageEntries.findIndex(function (entry) { return entry.key === browsing.key; }) :
       current && current.kind !== "page" && current.pageNumber === state.currentPage
-        ? pageEntries.findIndex(function (entry) { return entry.key === current.key; }) : -1;
+        ? pageEntries.findIndex(function (entry) { return entry.type === current.type && entry.number === current.number; }) : -1;
     var hasBrowseAnchor = Boolean(browsing || browseIndex >= 0);
     els.focusBrowseStart.disabled = !pageEntries.length;
-    els.focusBrowsePrev.disabled = !pageEntries.length || !hasBrowseAnchor || browseIndex <= 0;
-    els.focusBrowseNext.disabled = !pageEntries.length || !hasBrowseAnchor || browseIndex >= pageEntries.length - 1;
+    els.focusBrowsePrev.disabled = !pageEntries.length || (hasBrowseAnchor && browseIndex <= 0);
+    els.focusBrowseNext.disabled = !pageEntries.length || (hasBrowseAnchor && browseIndex >= pageEntries.length - 1);
     els.focusBrowseReturn.hidden = !browsing;
     els.focusPageReread.hidden = !pageFailureItem;
     els.focusPageTable.hidden = !pageFailureItem || !state.choiceWizardActive || state.choiceWizardStage !== 5;
@@ -2576,13 +2586,13 @@
     if (isAnswerKeyExcludedPage(state.currentPage)) {
       var answerNote = document.createElement("p"); answerNote.className = "empty-state";
       answerNote.textContent = "此頁已標示為答案卷，不會讀圈或計入學生成績。";
-      els.choiceStage.replaceChildren(rendered.canvas, answerNote);
+      els.choiceStage.replaceChildren(choiceStageFrame(rendered.canvas), answerNote);
       renderChoiceIdentityCrossCheck(null);
       return;
     }
     if (pageRecord) renderChoiceOverlay(els.choiceStage, rendered.canvas, pageRecord, rendered.viewport);
     else {
-      els.choiceStage.replaceChildren(rendered.canvas);
+      els.choiceStage.replaceChildren(choiceStageFrame(rendered.canvas));
       var note = document.createElement("p"); note.className = "empty-state";
       note.textContent = "按「自動讀圈」建立本頁答案及待覆核清單。";
       els.choiceStage.append(note);
