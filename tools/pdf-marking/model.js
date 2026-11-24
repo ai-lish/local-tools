@@ -750,18 +750,28 @@
     }).join("\r\n");
   }
 
+  function normalizeNumericId(value) {
+    return String(value).replace(/^0+/, "") || "0";
+  }
+
+  function compareNumericIds(left, right) {
+    var a = normalizeNumericId(left);
+    var b = normalizeNumericId(right);
+    if (a.length !== b.length) return a.length - b.length;
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+
   function buildChoiceRosterTsv(config) {
     var pages = config.pages || {};
     var pageCount = Math.max(0, Number(config.pageCount) || 0);
     var settings = config.settings || {};
     var mcCount = Math.max(0, Number(settings.mcCount) || 0);
     var tfCount = Math.max(0, Number(settings.tfCount) || 0);
-    var maxReadId = 0;
-    var pageByStudentId = new Map();
-    var duplicatePages = [];
+    var collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+    var pageByIdentity = new Map();
     var identityPages = [];
     var pendingPages = [];
-    var overflowPages = [];
+    var uncopiedPages = [];
 
     for (var pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
       if ((config.excludedPages || []).indexOf(pageNumber) >= 0) continue;
@@ -770,54 +780,61 @@
       if (!page) {
         identityPages.push(pageNumber);
         pendingPages.push(pageNumber);
+        uncopiedPages.push(pageNumber);
         continue;
       }
-      var id = String(page.studentId || "").trim();
-      var numericId = /^\d+$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : 0;
-      if (!choiceIdentityConfirmed(page) || !numericId) identityPages.push(pageNumber);
+      var classValue = String(page.classValue == null ? "" : page.classValue);
+      var classKey = classValue.trim().toUpperCase();
+      var studentId = String(page.studentId == null ? "" : page.studentId);
+      var numericId = studentId.trim();
+      var hasNumericId = /^\d+$/.test(numericId);
+      if (!choiceIdentityConfirmed(page) || !classKey || !hasNumericId) identityPages.push(pageNumber);
       if (page.pageFailure || choiceReviewSummary({ 1: page }, 1, mcCount, tfCount).questionsPending > 0) pendingPages.push(pageNumber);
-      if (!numericId || numericId < 1) continue;
-      maxReadId = Math.max(maxReadId, numericId);
-      var existing = pageByStudentId.get(numericId);
+      if (!classKey || !hasNumericId) {
+        uncopiedPages.push(pageNumber);
+        continue;
+      }
+      var identityKey = JSON.stringify([classKey, normalizeNumericId(numericId)]);
+      var existing = pageByIdentity.get(identityKey);
       if (existing) {
         existing.pages.push(pageNumber);
-        duplicatePages.push(pageNumber);
       } else {
-        pageByStudentId.set(numericId, { pageNumber: pageNumber, page: page, pages: [pageNumber] });
+        pageByIdentity.set(identityKey, {
+          classValue: classValue,
+          classKey: classKey,
+          studentId: studentId,
+          numericId: numericId,
+          pageNumber: pageNumber,
+          page: page,
+          pages: [pageNumber]
+        });
       }
     }
 
-    var classSize = Number(config.classSize);
-    if (!Number.isSafeInteger(classSize) || classSize < 0 || classSize > 10000) {
-      return { ok: false, reason: "全班人數須為 0 至 10,000 的整數。", maxReadId: maxReadId,
-        duplicatePages: duplicatePages, identityPages: identityPages, pendingPages: pendingPages, overflowPages: overflowPages };
-    }
-    pageByStudentId.forEach(function (entry, studentId) {
-      if (studentId > classSize) overflowPages.push(entry.pageNumber);
-    });
-    var duplicateEntries = Array.from(pageByStudentId.entries()).filter(function (entry) { return entry[1].pages.length > 1; })
-      .map(function (entry) { return { studentId: String(entry[0]), pages: entry[1].pages.slice() }; });
+    var entries = Array.from(pageByIdentity.values());
+    var compareEntries = function (left, right) {
+      return collator.compare(left.classKey, right.classKey) || compareNumericIds(left.numericId, right.numericId);
+    };
+    var duplicateEntries = entries.filter(function (entry) { return entry.pages.length > 1; })
+      .sort(compareEntries)
+      .map(function (entry) { return { classValue: entry.classValue.trim(), studentId: entry.studentId.trim(), pages: entry.pages.slice().sort(function (a, b) { return a - b; }) }; });
     if (duplicateEntries.length) {
-      duplicatePages = duplicateEntries.reduce(function (all, entry) { return all.concat(entry.pages); }, []);
-      return { ok: false, reason: "同一學號對應多於一頁，請先修正。", maxReadId: maxReadId,
+      var duplicatePages = duplicateEntries.reduce(function (all, entry) { return all.concat(entry.pages); }, []);
+      return { ok: false, reason: "同一班別及學號對應多於一頁，請先修正。",
         duplicatePages: Array.from(new Set(duplicatePages)).sort(function (a, b) { return a - b; }),
-        duplicates: duplicateEntries, identityPages: identityPages, pendingPages: pendingPages, overflowPages: overflowPages };
+        duplicates: duplicateEntries, identityPages: identityPages, pendingPages: pendingPages,
+        uncopiedPages: uncopiedPages.sort(function (a, b) { return a - b; }) };
     }
 
-    var rows = [];
-    for (var student = 1; student <= classSize; student += 1) {
-      var match = pageByStudentId.get(student);
-      if (!match) {
-        rows.push(Array(mcCount + tfCount).fill(""));
-        continue;
-      }
+    var rows = entries.sort(compareEntries).map(function (match) {
       var mcAnswers = choiceAnswersForSettings(match.page, "mc", mcCount);
       var tfAnswers = choiceAnswersForSettings(match.page, "tf", tfCount);
-      rows.push(mcAnswers.concat(tfAnswers).map(function (answer) { return String(answer || "").trim() ? answer : "X"; }));
-    }
-    return { ok: true, text: serializeTsv(rows), rows: rows, maxReadId: maxReadId,
+      var answers = mcAnswers.concat(tfAnswers).map(function (answer) { return String(answer || "").trim() ? answer : "X"; });
+      return [match.classValue, match.studentId].concat(answers);
+    });
+    return { ok: true, text: serializeTsv(rows), rows: rows,
       duplicatePages: [], identityPages: identityPages, pendingPages: pendingPages,
-      overflowPages: overflowPages.sort(function (a, b) { return a - b; }) };
+      uncopiedPages: uncopiedPages.sort(function (a, b) { return a - b; }) };
   }
 
   function xmlEscape(value) {

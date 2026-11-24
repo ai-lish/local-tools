@@ -3369,20 +3369,20 @@
     var settings = choiceSettings();
     if (!settings.valid) { setStatus(settings.message || "請先輸入完整答案。", els.exportStatus); return; }
     var result = model.buildChoiceRosterTsv({ pages: state.choicePages, pageCount: state.pageCount, settings: settings,
-      classSize: Number(els.choiceClassSize.value), excludedPages: state.excludedAnswerPage ? [state.excludedAnswerPage] : [] });
+      excludedPages: state.excludedAnswerPage ? [state.excludedAnswerPage] : [] });
     if (!result.ok) {
       var duplicateDetail = (result.duplicates || []).map(function (entry) {
-        return "學號 " + entry.studentId + "：第 " + entry.pages.join("、") + " 頁";
+        return entry.classValue + " " + entry.studentId + "：第 " + entry.pages.join("、") + " 頁";
       }).join("；");
-      window.alert(duplicateDetail || result.reason || "無法建立按學號作答列。");
-      setStatus(result.reason || "無法建立按學號作答列。", els.exportStatus); return;
+      window.alert(duplicateDetail || result.reason || "無法建立按班別、學號作答列。");
+      setStatus(result.reason || "無法建立按班別、學號作答列。", els.exportStatus); return;
     }
     var confirmations = [];
+    if (result.uncopiedPages.length) confirmations.push("以下頁面不會複製（班別或學號空白，或學號不是數字）：第 " + result.uncopiedPages.join("、") + " 頁");
     if (result.identityPages.length) confirmations.push("班別／學號未確認：第 " + result.identityPages.join("、") + " 頁");
     if (result.pendingPages.length) confirmations.push("題目仍待覆核：第 " + result.pendingPages.join("、") + " 頁");
-    if (result.overflowPages.length) confirmations.push("學號超出全班人數設定，將不會複製：第 " + result.overflowPages.join("、") + " 頁");
     if (confirmations.length && !window.confirm(confirmations.join("\n") + "\n仍要複製嗎？")) return;
-    copyExportText(result.text, "按學號作答 TSV ");
+    copyExportText(result.text, "按班別、學號作答 TSV ");
   }
 
   async function exportXlsx() {
