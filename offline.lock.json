@@ -14,22 +14,22 @@
       "byteLength": 24162
     },
     "core-all": {
-      "version": "2026.11.24.1",
-      "contentHash": "d63b82b9d35c",
-      "fileCount": 37,
-      "byteLength": 4801756
+      "version": "2026.11.27.5",
+      "contentHash": "db327a4f01e8",
+      "fileCount": 39,
+      "byteLength": 4889998
     },
     "pdf-marking": {
-      "version": "2026.11.24.1",
-      "contentHash": "684058c7c167",
-      "fileCount": 28,
-      "byteLength": 4487714
+      "version": "2026.11.27.5",
+      "contentHash": "4dbb141aa8b6",
+      "fileCount": 30,
+      "byteLength": 4575956
     },
     "pdf-marking-choice": {
-      "version": "2026.11.24.1",
-      "contentHash": "684058c7c167",
+      "version": "2026.11.24.2",
+      "contentHash": "48d64bbe98d0",
       "fileCount": 28,
-      "byteLength": 4487714
+      "byteLength": 4498201
     },
     "pdf-splitter": {
       "version": "2026.11.13.2",

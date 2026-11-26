@@ -67,6 +67,18 @@
       "managedBy": "math-lish/local-tools"
     },
     {
+      "source": "tools/pdf-marking/paper1-model.js",
+      "destination": "tools/pdf-marking/paper1-model.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/pdf-marking/paper1.js",
+      "destination": "tools/pdf-marking/paper1.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
       "source": "tools/pdf-marking/ai-review.js",
       "destination": "tools/pdf-marking/ai-review.js",
       "publicMode": "cli-source",
@@ -1571,7 +1583,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.11.24.1",
+      "version": "2026.11.27.5",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -1588,6 +1600,8 @@
         "tools/pdf-marking/index.html",
         "tools/pdf-marking/styles.css",
         "tools/pdf-marking/app.js",
+        "tools/pdf-marking/paper1-model.js",
+        "tools/pdf-marking/paper1.js",
         "tools/pdf-marking/templates.js",
         "tools/pdf-marking/template-store.js",
         "tools/pdf-marking/clear-local-data.js",
@@ -1808,7 +1822,7 @@
     {
       "id": "pdf-marking",
       "title": "PDF 閱卷及批改工具",
-      "version": "2026.11.24.1",
+      "version": "2026.11.27.5",
       "entry": "tools/pdf-marking/index.html",
       "entries": [
         "tools/pdf-marking/index.html"
@@ -1817,6 +1831,8 @@
         "tools/pdf-marking/index.html",
         "tools/pdf-marking/styles.css",
         "tools/pdf-marking/app.js",
+        "tools/pdf-marking/paper1-model.js",
+        "tools/pdf-marking/paper1.js",
         "tools/pdf-marking/templates.js",
         "tools/pdf-marking/template-store.js",
         "tools/pdf-marking/clear-local-data.js",
@@ -2026,7 +2042,7 @@
     {
       "id": "pdf-marking-choice",
       "title": "批改 PDF（選擇題）",
-      "version": "2026.11.24.1",
+      "version": "2026.11.24.2",
       "entry": "tools/pdf-marking/index.html",
       "entries": [
         "tools/pdf-marking/index.html"
@@ -2243,6 +2259,16 @@
           "file": "tools/pdf-marking/index.html",
           "from": "<script defer src=\"drive-sync.js\"></script>",
           "to": "<!-- 離線包略去同步程式 -->"
+        },
+        {
+          "file": "tools/pdf-marking/index.html",
+          "from": "<script defer src=\"paper1-model.js\"></script>",
+          "to": "<!-- 選擇題專用包略去卷一解析模組 -->"
+        },
+        {
+          "file": "tools/pdf-marking/index.html",
+          "from": "<script defer src=\"paper1.js\"></script>",
+          "to": "<!-- 選擇題專用包略去卷一介面 -->"
         }
       ]
     },

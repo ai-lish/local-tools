@@ -27,6 +27,8 @@
   <script defer src="answer-highlight.js"></script>
   <script defer src="choice-wizard-ui.js"></script>
   <script defer src="choice-review-table.js"></script>
+  <script defer src="paper1-model.js"></script>
+  <script defer src="paper1.js"></script>
   <script defer src="app.js"></script>
   <script defer src="drive-config.js"></script>
   <script defer src="drive-sync.js"></script>
@@ -40,6 +42,10 @@
   </header>
 
   <main class="shell">
+    <nav id="paper1-tool-tabs" class="paper1-tool-tabs" role="tablist" aria-label="批改 PDF 工具分頁" hidden>
+      <button id="paper1-choice-tab" class="button active" type="button" role="tab" aria-selected="true">選擇題</button>
+      <button id="paper1-tab" class="button" type="button" role="tab" aria-selected="false" hidden>卷一</button>
+    </nav>
     <section id="pdf-marking-home" class="marking-home" aria-labelledby="pdf-marking-home-title">
       <p class="eyebrow">瀏覽器本機工具 · 只在本機處理</p>
       <h1 id="pdf-marking-home-title">批改選擇題</h1>
@@ -65,6 +71,68 @@
         <div id="choice-home-more-slot"><button class="button" id="demo-start" type="button">試玩示範（不需要檔案）</button></div>
       </details>
       <button class="marking-dictation-link" id="choice-wizard-select-dictation" type="button">默書批改</button>
+    </section>
+
+    <section id="paper1-workspace" class="paper1-workspace" aria-labelledby="paper1-title" hidden>
+      <header class="paper1-heading">
+        <div><p class="eyebrow">卷一 · 本機處理</p><h1 id="paper1-title">題目及分數設定</h1></div>
+        <span class="privacy-badge">🔒 PDF 不會上載</span>
+      </header>
+      <div class="paper1-load-panel panel">
+        <label class="field paper1-file-field"><span>題目卷或評卷參考 PDF</span><input id="paper1-file" type="file" accept="application/pdf,.pdf"></label>
+        <p id="paper1-status" class="status-message" role="status" aria-live="polite">選取 PDF 後，工具會在本機讀取文字層並建立題目表。</p>
+        <section id="paper1-replace-confirm" class="paper1-empty-message" role="alertdialog" aria-live="polite" hidden>
+          <p id="paper1-replace-message"></p>
+          <div class="toolbar-row"><button class="button danger-button" id="paper1-replace-continue" type="button">繼續並取代</button><button class="button" id="paper1-replace-cancel" type="button">保留目前設定</button></div>
+        </section>
+        <div class="paper1-summary" id="paper1-summary" aria-live="polite"></div>
+      </div>
+
+      <details class="paper1-settings panel">
+        <summary>裁切及設定檔</summary>
+        <div class="paper1-settings-fields">
+          <label class="field"><span>頁首略去 (%)</span><input id="paper1-crop-top" type="number" min="0" max="50" step="0.5" value="0"></label>
+          <label class="field"><span>頁尾略去 (%)</span><input id="paper1-crop-bottom" type="number" min="0" max="50" step="0.5" value="0"></label>
+          <button class="button" id="paper1-export-settings" type="button">匯出設定 JSON</button>
+          <label class="button file-button" for="paper1-import-file">匯入設定 JSON<input id="paper1-import-file" type="file" accept="application/json,.json"></label>
+        </div>
+        <p class="muted small">JSON 只含題目、分數、分部、界線及裁切百分比，不含 PDF 或檔案路徑。</p>
+      </details>
+
+      <section class="paper1-table-panel panel" aria-labelledby="paper1-table-title">
+        <div class="paper1-section-heading"><div><p class="eyebrow">核對題目表</p><h2 id="paper1-table-title">題目及分數</h2></div><span id="paper1-question-count" class="chip">0 題</span></div>
+        <p id="paper1-no-text-message" class="paper1-empty-message" role="status" hidden>此 PDF 沒有文字層，請人手加入題目</p>
+        <div class="toolbar-row paper1-question-actions">
+          <button class="button" id="paper1-add-question" type="button" disabled>手動新增題目</button>
+          <button class="button" id="paper1-reparse" type="button" disabled>重新讀取題目</button>
+        </div>
+        <div id="paper1-question-list" class="paper1-question-list"></div>
+      </section>
+
+      <section class="paper1-preview-panel panel" aria-labelledby="paper1-preview-title">
+        <div class="paper1-section-heading"><div><p class="eyebrow">截圖預覽</p><h2 id="paper1-preview-title">選取題目</h2></div><span id="paper1-preview-page-chip" class="chip">未選取</span></div>
+        <div class="toolbar-row paper1-boundary-tools">
+          <button class="button compact" id="paper1-set-start" type="button" disabled>點頁面設定起點</button>
+          <button class="button compact" id="paper1-set-end" type="button" disabled>點頁面設定終點</button>
+          <span id="paper1-boundary-hint" class="muted small" role="status"></span>
+        </div>
+        <div id="paper1-page-previews" class="paper1-page-previews"></div>
+        <div id="paper1-question-crop-preview" class="paper1-question-crop-preview"></div>
+      </section>
+
+      <section class="paper1-export-panel panel" aria-labelledby="paper1-export-title">
+        <div class="paper1-section-heading"><div><p class="eyebrow">本機匯出</p><h2 id="paper1-export-title">截圖及分紙</h2></div></div>
+        <label class="field paper1-mode-field"><span>Mark sheet 題目列</span><select id="paper1-mark-sheet-mode"><option value="question">按大題</option><option value="subpart">按分題</option></select></label>
+        <div class="toolbar-row paper1-export-actions">
+          <button class="button" id="paper1-copy-mark-sheet" type="button" disabled>複製 Mark sheet 題目表</button>
+          <button class="button" id="paper1-export-xlsx" type="button" disabled>下載 Excel 分紙</button>
+          <button class="button primary" id="paper1-export-zip" type="button" disabled>下載題目截圖 ZIP</button>
+        </div>
+        <p id="paper1-export-status" class="status-message" role="status" aria-live="polite"></p>
+        <div id="paper1-copy-fallback-wrap" class="paper1-copy-fallback-wrap" hidden>
+          <label class="field"><span>複製以下文字到 Mark sheet</span><textarea id="paper1-copy-fallback" rows="5" readonly></textarea></label>
+        </div>
+      </section>
     </section>
 
     <div id="demo-banner" class="demo-banner" hidden>
