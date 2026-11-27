@@ -29,6 +29,8 @@
   <script defer src="choice-review-table.js"></script>
   <script defer src="paper1-model.js"></script>
   <script defer src="paper1.js"></script>
+  <script defer src="paper1-marks-model.js"></script>
+  <script defer src="paper1-marks.js"></script>
   <script defer src="app.js"></script>
   <script defer src="drive-config.js"></script>
   <script defer src="drive-sync.js"></script>
@@ -78,7 +80,7 @@
         <div><p class="eyebrow">卷一 · 本機處理</p><h1 id="paper1-title">題目及分數設定</h1></div>
         <span class="privacy-badge">🔒 PDF 不會上載</span>
       </header>
-      <div class="paper1-load-panel panel">
+      <div class="paper1-load-panel panel paper1-stage-one">
         <label class="field paper1-file-field"><span>題目卷或評卷參考 PDF</span><input id="paper1-file" type="file" accept="application/pdf,.pdf"></label>
         <p id="paper1-status" class="status-message" role="status" aria-live="polite">選取 PDF 後，工具會在本機讀取文字層並建立題目表。</p>
         <section id="paper1-replace-confirm" class="paper1-empty-message" role="alertdialog" aria-live="polite" hidden>
@@ -88,7 +90,7 @@
         <div class="paper1-summary" id="paper1-summary" aria-live="polite"></div>
       </div>
 
-      <details class="paper1-settings panel">
+      <details class="paper1-settings panel paper1-stage-one">
         <summary>裁切及設定檔</summary>
         <div class="paper1-settings-fields">
           <label class="field"><span>頁首略去 (%)</span><input id="paper1-crop-top" type="number" min="0" max="50" step="0.5" value="0"></label>
@@ -99,7 +101,7 @@
         <p class="muted small">JSON 只含題目、分數、分部、界線及裁切百分比，不含 PDF 或檔案路徑。</p>
       </details>
 
-      <section class="paper1-table-panel panel" aria-labelledby="paper1-table-title">
+      <section class="paper1-table-panel panel paper1-stage-one" aria-labelledby="paper1-table-title">
         <div class="paper1-section-heading"><div><p class="eyebrow">核對題目表</p><h2 id="paper1-table-title">題目及分數</h2></div><span id="paper1-question-count" class="chip">0 題</span></div>
         <p id="paper1-no-text-message" class="paper1-empty-message" role="status" hidden>此 PDF 沒有文字層，請人手加入題目</p>
         <div class="toolbar-row paper1-question-actions">
@@ -109,7 +111,7 @@
         <div id="paper1-question-list" class="paper1-question-list"></div>
       </section>
 
-      <section class="paper1-preview-panel panel" aria-labelledby="paper1-preview-title">
+      <section class="paper1-preview-panel panel paper1-stage-one" aria-labelledby="paper1-preview-title">
         <div class="paper1-section-heading"><div><p class="eyebrow">截圖預覽</p><h2 id="paper1-preview-title">選取題目</h2></div><span id="paper1-preview-page-chip" class="chip">未選取</span></div>
         <div class="toolbar-row paper1-boundary-tools">
           <button class="button compact" id="paper1-set-start" type="button" disabled>點頁面設定起點</button>
@@ -120,18 +122,63 @@
         <div id="paper1-question-crop-preview" class="paper1-question-crop-preview"></div>
       </section>
 
-      <section class="paper1-export-panel panel" aria-labelledby="paper1-export-title">
+      <section class="paper1-export-panel panel paper1-stage-one" aria-labelledby="paper1-export-title">
         <div class="paper1-section-heading"><div><p class="eyebrow">本機匯出</p><h2 id="paper1-export-title">截圖及分紙</h2></div></div>
         <label class="field paper1-mode-field"><span>Mark sheet 題目列</span><select id="paper1-mark-sheet-mode"><option value="question">按大題</option><option value="subpart">按分題</option></select></label>
         <div class="toolbar-row paper1-export-actions">
           <button class="button" id="paper1-copy-mark-sheet" type="button" disabled>複製 Mark sheet 題目表</button>
           <button class="button" id="paper1-export-xlsx" type="button" disabled>下載 Excel 分紙</button>
-          <button class="button primary" id="paper1-export-zip" type="button" disabled>下載題目截圖 ZIP</button>
+          <button class="button" id="paper1-export-zip" type="button" disabled>下載題目截圖 ZIP</button>
         </div>
         <p id="paper1-export-status" class="status-message" role="status" aria-live="polite"></p>
         <div id="paper1-copy-fallback-wrap" class="paper1-copy-fallback-wrap" hidden>
           <label class="field"><span>複製以下文字到 Mark sheet</span><textarea id="paper1-copy-fallback" rows="5" readonly></textarea></label>
         </div>
+      </section>
+      <div class="paper1-flow-actions paper1-stage-one"><button class="button primary" id="paper1-next-to-marks" type="button" disabled>下一步：載入答題簿</button></div>
+
+      <section id="paper1-marks-workflow" class="paper1-marks-workflow" hidden aria-label="卷一改分流程">
+        <nav class="paper1-marks-stepper" aria-label="卷一四個步驟">
+          <span data-marks-step-pill="2">2 · 載入學生</span><span data-marks-step-pill="3">3 · 逐題改分</span><span data-marks-step-pill="4">4 · 匯出分數</span>
+        </nav>
+        <section id="paper1-marks-load" class="paper1-marks-screen panel" hidden>
+          <div class="paper1-section-heading"><div><p class="eyebrow">第二步</p><h2>載入學生答題簿</h2></div></div>
+          <p class="muted">PDF 只在本機處理。可選每名學生一份 PDF，或一份合併 PDF 按題目卷頁數分段。</p>
+          <label class="field paper1-marks-mode"><span>答題簿形式</span><select id="paper1-marks-pdf-mode"><option value="individual">每名學生一份 PDF</option><option value="combined">一份合併 PDF</option></select></label>
+          <label class="field"><span>答題簿 PDF</span><input id="paper1-marks-files" type="file" accept="application/pdf,.pdf" multiple></label>
+          <div class="toolbar-row"><button class="button" id="paper1-marks-load-files" type="button">讀取選取 PDF</button><label class="button file-button" for="paper1-marks-progress-file">匯入進度 JSON<input id="paper1-marks-progress-file" type="file" accept="application/json,.json"></label></div>
+          <p id="paper1-marks-load-status" class="status-message" role="status" aria-live="polite"></p>
+          <div id="paper1-marks-load-warnings" class="paper1-marks-warnings" role="status"></div>
+          <div id="paper1-marks-roster" class="paper1-marks-roster"></div>
+          <div class="paper1-flow-actions"><button class="button" data-marks-back="setup" type="button">返回題目設定</button><button class="button primary" id="paper1-marks-start" type="button" disabled>開始逐題改分</button></div>
+        </section>
+
+        <section id="paper1-marks-grade" class="paper1-marks-screen panel" hidden>
+          <div class="paper1-section-heading"><div><p class="eyebrow">第三步</p><h2>逐題改分</h2></div><span class="chip" id="paper1-marks-outstanding"></span></div>
+          <div class="paper1-marks-grade-layout">
+            <aside><h3>題目進度</h3><div id="paper1-marks-question-chips" class="paper1-marks-question-chips"></div><h3>學生進度</h3><div id="paper1-marks-student-chips" class="paper1-marks-student-chips"></div></aside>
+            <div class="paper1-marks-workarea">
+              <div class="paper1-marks-current"><strong id="paper1-marks-current-title"></strong><span id="paper1-marks-current-status" class="chip"></span><span id="paper1-marks-preview-status" class="chip" role="status" aria-live="polite"></span><details><summary>更多</summary><label class="field"><span>改分次序</span><select id="paper1-marks-order"><option value="question">按題目（預設）</option><option value="student">按學生</option></select></label></details></div>
+              <div id="paper1-marks-answer-preview" class="paper1-marks-answer-preview"></div>
+              <div class="paper1-marks-adjustment"><label class="field"><span>本題頁面上下位移（%）</span><input id="paper1-marks-shift" type="number" min="-100" max="100" step="1" value="0"></label><button class="button" id="paper1-marks-shift-up" type="button">向上 1%</button><button class="button" id="paper1-marks-shift-down" type="button">向下 1%</button><button class="button" id="paper1-marks-apply-shift" type="button">套用至所有學生此頁</button><button class="button" id="paper1-marks-full-preview" type="button" aria-pressed="false">預覽整頁</button><span id="paper1-marks-shift-status" class="muted small"></span></div>
+              <section id="paper1-marks-finish-confirm" class="paper1-empty-message" role="alertdialog" aria-live="polite" hidden><p id="paper1-marks-finish-message"></p><div class="toolbar-row"><button class="button primary" id="paper1-marks-finish-confirm-yes" type="button">仍然前往匯出</button><button class="button" id="paper1-marks-finish-confirm-no" type="button">返回繼續改分</button></div></section>
+              <div class="paper1-flow-actions paper1-marks-grade-actions">
+                <div class="paper1-marks-score-dock"><label class="field paper1-marks-score-field"><span id="paper1-marks-score-label">本題分數</span><input id="paper1-marks-score" type="number" min="0" step="0.5" inputmode="decimal"></label><p id="paper1-marks-score-error" class="paper1-empty-message" role="alert" hidden></p></div>
+                <div class="paper1-marks-grade-navigation"><button class="button" id="paper1-marks-previous" type="button">上一項（Shift+Enter）</button><button class="button" id="paper1-marks-save-next" type="button">儲存並下一項（Enter）</button></div>
+                <button class="button primary" id="paper1-marks-finish" type="button">完成，匯出分數</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="paper1-marks-export" class="paper1-marks-screen panel" hidden>
+          <div class="paper1-section-heading"><div><p class="eyebrow">第四步</p><h2>匯出分數</h2></div><span class="chip" id="paper1-marks-export-summary"></span></div>
+          <p class="muted">TSV 不含標題列，可直接貼回 Excel；未批改題目留空。XLSX 姓名欄留空，總分以已批改項目相加。</p>
+          <div class="toolbar-row paper1-marks-export-actions"><button class="button" id="paper1-marks-copy-tsv" type="button">複製分數 TSV</button><button class="button" id="paper1-marks-download-xlsx" type="button">下載 Excel</button><button class="button" id="paper1-marks-download-progress" type="button">下載進度 JSON</button><button class="button" id="paper1-marks-back-grade" type="button">返回逐題改分</button></div>
+          <p id="paper1-marks-export-status" class="status-message" role="status" aria-live="polite"></p>
+          <div id="paper1-marks-export-preview" class="paper1-marks-export-preview"></div>
+          <div class="paper1-flow-actions"><button class="button" data-marks-back="load" type="button">返回載入學生</button><button class="button primary" id="paper1-marks-copy-primary" type="button">複製分數</button></div>
+        </section>
       </section>
     </section>
 

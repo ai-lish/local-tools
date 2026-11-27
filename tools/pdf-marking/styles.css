@@ -63,6 +63,52 @@
 .paper1-copy-fallback-wrap { margin-top: 10px; }
 .paper1-copy-fallback-wrap[hidden] { display: none !important; }
 .paper1-copy-fallback-wrap textarea { width: 100%; }
+.paper1-flow-actions { position: sticky; bottom: 8px; z-index: 8; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 12px -8px -8px; padding: 8px; border-radius: 10px; background: rgba(243, 246, 248, .97); box-shadow: 0 -3px 12px rgba(16, 42, 67, .1); }
+.paper1-flow-actions .button.primary { margin-left: auto; }
+.paper1-marks-workflow { min-width: 0; }
+.paper1-marks-workflow[hidden], .paper1-marks-screen[hidden] { display: none !important; }
+.paper1-marks-stepper { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.paper1-marks-stepper span { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: #fff; font-size: 12px; font-weight: 750; }
+.paper1-marks-screen > .field { max-width: 520px; margin: 12px 0; }
+.paper1-marks-mode { max-width: 340px !important; }
+.paper1-marks-warnings { display: grid; gap: 6px; margin: 10px 0; }
+.paper1-marks-warnings:empty { display: none; }
+.paper1-marks-warning { padding: 8px 10px; border: 1px solid #e8d39f; border-radius: 8px; color: #70450d; background: #fff9e9; }
+.paper1-marks-roster { display: grid; gap: 8px; margin-top: 12px; min-width: 0; }
+.paper1-marks-student-row { display: grid; grid-template-columns: minmax(100px, .6fr) minmax(90px, .5fr) minmax(150px, 1.2fr) auto; align-items: end; gap: 8px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfd; }
+.paper1-marks-student-row .field { min-width: 0; }
+.paper1-marks-student-row input { min-width: 0; width: 100%; }
+.paper1-marks-grade-layout { display: grid; grid-template-columns: minmax(150px, .32fr) minmax(0, 1fr); gap: 14px; min-width: 0; }
+.paper1-marks-grade-layout aside { min-width: 0; }
+.paper1-marks-grade-layout aside h3 { margin: 8px 0; }
+.paper1-marks-question-chips, .paper1-marks-student-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.paper1-marks-chip { min-width: 38px; min-height: 32px; padding: 5px 8px; border: 1px solid #c8d5df; border-radius: 8px; color: var(--navy); background: #fff; font-size: 12px; }
+.paper1-marks-chip.is-current { border-color: #174f7a; color: #fff; background: #174f7a; }
+.paper1-marks-chip.is-done { border-color: #8ab59c; color: #145b38; background: #eaf5ee; }
+.paper1-marks-workarea { min-width: 0; }
+#paper1-marks-grade { padding-bottom: 150px; }
+.paper1-marks-current { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; margin-bottom: 9px; }
+.paper1-marks-current > strong { overflow-wrap: anywhere; }
+.paper1-marks-current details { margin-left: auto; }
+.paper1-marks-answer-preview { display: grid; place-items: center; min-height: 230px; max-height: 58vh; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #eef2f5; }
+.paper1-marks-answer-preview canvas { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 9px rgba(20,40,60,.16); }
+.paper1-marks-adjustment { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.paper1-marks-adjustment .field { width: min(220px, 100%); }
+.paper1-marks-adjustment input, .paper1-marks-score-field input { width: 100%; }
+.paper1-marks-score-field { max-width: 220px; }
+.paper1-marks-grade-actions { position: fixed !important; left: max(8px, calc((100vw - 1180px) / 2 + 180px)); right: max(8px, calc((100vw - 1180px) / 2)); bottom: 8px; z-index: 40; display: grid; grid-template-columns: minmax(170px, 220px) minmax(260px, 1fr) auto; align-items: end; justify-content: stretch; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(243, 246, 248, .99); box-shadow: 0 -4px 16px rgba(16, 42, 67, .18); }
+.paper1-marks-score-dock { min-width: 0; }
+.paper1-marks-score-dock .field { margin: 0; }
+.paper1-marks-grade-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.paper1-marks-grade-navigation .button, .paper1-marks-grade-actions > .button { min-width: 0; }
+.paper1-marks-grade-actions .button.primary { margin-left: 0; }
+.paper1-marks-grade-actions #paper1-marks-score-error { margin: 6px 0 0; padding: 5px 8px; font-size: 12px; }
+.paper1-marks-score-field input.invalid { border-color: var(--red); box-shadow: 0 0 0 3px rgba(197, 22, 29, .12); }
+.paper1-marks-screen #paper1-marks-score-error { border-color: #e4b9bb; color: #8a151b; background: #fff0f0; }
+.paper1-marks-export-preview { overflow-x: auto; margin-top: 12px; }
+.paper1-marks-export-preview table { width: 100%; border-collapse: collapse; }
+.paper1-marks-export-preview th, .paper1-marks-export-preview td { padding: 7px; border: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.paper1-marks-export-preview th { background: #edf4f8; }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
@@ -496,6 +542,20 @@ footer { padding: 12px 0; color: var(--muted); font-size: 11px; text-align: cent
   .paper1-export-actions { align-items: stretch; flex-direction: column; }
   .paper1-export-actions .button.primary { margin-left: 0; }
   .paper1-page-previews { grid-template-columns: minmax(0, 1fr); }
+  .paper1-marks-grade-layout { grid-template-columns: minmax(0, 1fr); }
+  .paper1-marks-grade-layout aside { order: 2; }
+  .paper1-marks-student-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paper1-marks-student-row .paper1-marks-file-cell { grid-column: 1 / -1; }
+  .paper1-marks-flow-actions { justify-content: stretch; }
+  .paper1-flow-actions .button { flex: 1 1 auto; }
+  .paper1-flow-actions .button.primary { margin-left: 0; }
+  #paper1-marks-grade { padding-bottom: 205px; }
+  .paper1-marks-grade-actions { left: 8px; right: 8px; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: 6px; padding: 8px; }
+  .paper1-marks-score-field { max-width: none; }
+  .paper1-marks-grade-navigation { min-width: 0; flex-direction: column; gap: 5px; }
+  .paper1-marks-grade-navigation .button { min-height: 36px; padding: 6px; font-size: 12px; }
+  .paper1-marks-grade-actions > #paper1-marks-finish { grid-column: 1 / -1; width: 100%; min-height: 36px; }
+  .paper1-marks-grade-actions #paper1-marks-score-error { font-size: 11px; }
   .template-editor-sample-controls { align-items: stretch; flex-direction: column; }
   .template-editor-sample-controls .file-button, .template-editor-sample-controls .field { width: 100%; flex-basis: auto; }
   .template-editor-controls { top: 4px; max-height: 15vh; padding: 6px; }

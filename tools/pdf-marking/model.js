@@ -979,6 +979,7 @@
     buildDictationCsv: buildDictationCsv,
     safeCsvValue: safeCsvValue,
     serializeTsv: serializeTsv,
+    compareNumericIds: compareNumericIds,
     buildXlsx: buildXlsx,
     toggleDictationMark: toggleDictationMark,
     choiceAnswersForSettings: choiceAnswersForSettings,

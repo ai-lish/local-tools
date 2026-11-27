@@ -103,8 +103,12 @@
   function setHomeView(showPaper1) {
     byId("pdf-marking-home").hidden = Boolean(showPaper1);
     byId("paper1-workspace").hidden = !showPaper1;
+    if (!showPaper1 && root.PdfMarkingPaper1Marks) root.PdfMarkingPaper1Marks.releaseForHostView();
     renderTabs();
-    if (showPaper1) renderAll();
+    if (showPaper1) {
+      renderAll();
+      if (root.PdfMarkingPaper1Marks) root.PdfMarkingPaper1Marks.resumeForHostView();
+    }
   }
 
   function syncPdfUi() {
@@ -119,6 +123,8 @@
     elements.exportZip.disabled = !hasPdf || !hasQuestions || !result.ok || mismatchPending;
     elements.copyMarkSheet.disabled = !hasQuestions;
     elements.exportXlsx.disabled = !hasQuestions;
+    var nextToMarks = byId("paper1-next-to-marks");
+    if (nextToMarks) nextToMarks.disabled = !result.ok || mismatchPending || !hasQuestions;
   }
 
   function summarize() {
@@ -657,5 +663,12 @@
     renderTabs(); renderAll();
   }
 
+  root.PdfMarkingPaper1 = {
+    getMarksSetup: function () {
+      var result = Model.validateConfig(buildCurrentConfig(), currentPageCount || undefined);
+      return result.ok ? { ok: true, config: JSON.parse(JSON.stringify(result.config)), mode: elements.markSheetMode.value,
+        sourceName: sourceName, pageCount: currentPageCount || result.config.sourcePageCount } : { ok: false, errors: result.errors };
+    }
+  };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", bind, { once: true }); else bind();
 })(typeof window !== "undefined" ? window : globalThis);
