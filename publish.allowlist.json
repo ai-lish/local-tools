@@ -13,6 +13,12 @@
       "publicMode": "offline-single-file"
     },
     {
+      "source": "tools/shared/local-tools.css",
+      "destination": "tools/shared/local-tools.css",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
       "source": "index.html",
       "destination": "index.html",
       "publicMode": "static-entry",

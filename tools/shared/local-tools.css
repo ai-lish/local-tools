@@ -1,0 +1,47 @@
+.lt-page {
+  --lt-bg: #f3f6f8;
+  --lt-ink: #17283b;
+  --lt-navy: #12304a;
+  --lt-muted: #566779;
+  --lt-line: #d6e0e8;
+  --lt-link: #256ba6;
+  --lt-gap: 14px;
+  margin: 0;
+  background: var(--lt-bg);
+  color: var(--lt-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.lt-page .lt-header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  padding: 6px 24px; min-height: 44px; background: var(--lt-navy); color: #fff;
+}
+.lt-page .lt-brand, .lt-page .lt-download {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: #fff; font-weight: 700;
+}
+.lt-page .lt-brand { font-size: 16px; text-decoration: none; }
+.lt-page .lt-download { margin-left: auto; }
+.lt-page .lt-main { box-sizing: border-box; width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 20px; }
+.lt-page .lt-title { margin: 0 0 16px; font-size: 30px; letter-spacing: -.02em; line-height: 1.3; }
+.lt-page .lt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lt-gap); align-items: start; }
+.lt-page .lt-column { display: flex; flex-direction: column; gap: var(--lt-gap); min-width: 0; }
+.lt-page .lt-card { background: #fff; border: 1px solid var(--lt-line); border-radius: 14px; padding: 15px 18px 8px; min-width: 0; }
+.lt-page .lt-card-title { margin: 0 0 4px; font-size: 18px; line-height: 1.4; }
+.lt-page .lt-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 2px 12px; box-sizing: border-box; min-height: 44px; padding: 12px 0;
+  color: var(--lt-navy); text-decoration: none; overflow-wrap: anywhere;
+}
+.lt-page .lt-row + .lt-row { border-top: 1px solid var(--lt-line); }
+.lt-page .lt-row strong { font-size: 15px; }
+.lt-page .lt-row span { color: var(--lt-muted); font-size: 13px; }
+.lt-page .lt-row:hover { color: var(--lt-link); text-decoration: underline; }
+.lt-page .lt-footer { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; color: var(--lt-muted); font-size: 13px; }
+.lt-page .lt-footer a { color: var(--lt-link); }
+.lt-page a:focus-visible { outline: 2px solid #256ba6; outline-offset: 3px; }
+.lt-page .lt-header a:focus-visible { outline-color: #fff; }
+@media (max-width: 850px) {
+  .lt-page .lt-grid { grid-template-columns: minmax(0, 1fr); }
+}
