@@ -14,10 +14,10 @@
       "byteLength": 24162
     },
     "core-all": {
-      "version": "2026.11.27.13",
-      "contentHash": "898c783d5ed3",
-      "fileCount": 41,
-      "byteLength": 4948779
+      "version": "2026.12.23.3",
+      "contentHash": "c5d4fc3fcc7f",
+      "fileCount": 42,
+      "byteLength": 4977165
     },
     "pdf-marking": {
       "version": "2026.11.27.13",
@@ -38,10 +38,10 @@
       "byteLength": 3572053
     },
     "hkdse-question-split": {
-      "version": "2026.11.20.3",
-      "contentHash": "fccad11ec724",
-      "fileCount": 8,
-      "byteLength": 3091854
+      "version": "2026.12.23.3",
+      "contentHash": "071c55e20a93",
+      "fileCount": 9,
+      "byteLength": 3120240
     },
     "conduct-grade-average": {
       "version": "2026.11.16.4",

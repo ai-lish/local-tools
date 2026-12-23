@@ -10,7 +10,7 @@ CloudSAMS server；有外部 API 的工具只會在使用者明確啟動後傳�
 - `pdf-marking`：`wip`，瀏覽器內為固定版式選擇題答題紙讀圈並人手覆核，也可按默書格位點擊批改；PDF 只在本機處理。
 - `slp-split-pdf`：`stable`，可用 browser HTML（slp-split-pdf/index.html）
   或 Python CLI 按頁或指定範圍分割 SLP PDF；PDF 只在本機處理。
-- `hkdse-question-split`：`wip`，瀏覽器內逐題確認 HKDSE PDF 題界，支援跨頁拼接
+- `hkdse-question-split`：`wip`，瀏覽器內逐題確認 HKDSE PDF 題界，卷二可自動建議界線，支援跨頁拼接
   及穩定檔名圖片輸出；不連接 Drive 或 HKDSE 試算表。
 - `class-photo-rename`：`wip` skeleton，改名邏輯尚未完成，不可用於正式學生相片。
 - `math-translator`：`beta`，單頁工作台、通用數學詞庫、公開試／出版社題型、教學語境示例及 EMI 分類表格；可在本地 server 模式匯入 DOCX、PDF 及可供檢視的 Google Docs，並選用 GPT-5.6 Luna、MiniMax、LocalAI 或其他 OpenAI-compatible LLM。

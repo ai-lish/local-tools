@@ -58,7 +58,7 @@
     var rows = Array.isArray(source.rows) ? source.rows : [];
     return {
       format: FORMAT,
-      version: VERSION,
+      version: source.pageAdjustments && source.pageAdjustments.length ? 2 : VERSION,
       id: text(meta.id) || safeId(),
       name: text(source.name).trim(),
       createdAt: text(meta.createdAt) || now,
@@ -73,6 +73,7 @@
       leftPercent: Number(source.leftPercent),
       rightPercent: Number(source.rightPercent),
       sourcePageCount: Number(source.sourcePageCount),
+      ...(source.pageAdjustments && source.pageAdjustments.length ? { pageAdjustments: clone(source.pageAdjustments) } : {}),
       boundarySets: {
         questions: rows.map(function (row) {
           var item = isObject(row) ? row : {};
@@ -193,9 +194,22 @@
   function validateTemplate(value) {
     var errors = [];
     if (!isObject(value)) return { ok: false, errors: ["範本內容必須是 JSON 物件。"] };
-    addUnknownKeyErrors(value, ROOT_KEYS, "範本", errors);
+    addUnknownKeyErrors(value, value.version === 2 ? ROOT_KEYS.concat(["pageAdjustments"]) : ROOT_KEYS, "範本", errors);
     if (value.format !== FORMAT) errors.push("範本格式識別不符。");
-    if (value.version !== VERSION) errors.push("不支援此範本版本（目前只支援 v1）。");
+    if ([1, 2].indexOf(value.version) < 0) errors.push("不支援此範本版本（只支援 v1 或 v2）。");
+    if (value.version === 2) {
+      var seenPages = new Set();
+      if (!Array.isArray(value.pageAdjustments) || !value.pageAdjustments.length) errors.push("缺少逐頁調整。");
+      else value.pageAdjustments.forEach(function (a) {
+        if (!isObject(a)) { errors.push("逐頁調整格式錯誤。"); return; }
+        addUnknownKeyErrors(a, ["page", "angle", "left", "right"], "逐頁調整", errors);
+        if (!Number.isInteger(a.page) || a.page < 1 || a.page > value.sourcePageCount || seenPages.has(a.page) ||
+            !isFiniteNumber(a.angle) || Math.abs(a.angle) > 1.2 || !isFiniteNumber(a.left) ||
+            !isFiniteNumber(a.right) || a.left < 0 || a.right > 100 || a.left >= a.right)
+          errors.push("逐頁調整的頁碼、角度或裁切範圍不正確。");
+        seenPages.add(a.page);
+      });
+    }
     if (typeof value.id !== "string" || !/^hkdse-split-[A-Za-z0-9-]{1,100}$/.test(value.id)) errors.push("範本 ID 缺失或格式不正確。");
     if (typeof value.name !== "string" || !value.name.trim() || value.name.length > 100) errors.push("範本名稱缺失或超過 100 個字元。");
     if (!dateIsValid(value.createdAt)) errors.push("建立時間缺失或格式不正確。");
@@ -230,7 +244,8 @@
     var source = value;
     return {
       format: FORMAT,
-      version: VERSION,
+      version: source.version,
+      ...(source.version === 2 ? { pageAdjustments: clone(source.pageAdjustments) } : {}),
       id: source.id,
       name: source.name.trim(),
       createdAt: source.createdAt,

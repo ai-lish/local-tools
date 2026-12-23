@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HKDSE Split Question｜逐題切圖</title>
+  <link rel="icon" href="data:,">
   <meta name="description" content="把 HKDSE 試卷 PDF 以人手確認的題目界線切成逐題圖片。檔案只在本機瀏覽器處理。">
   <style>
     :root {
@@ -523,8 +524,8 @@
         </div>
         <div class="field">
           <label for="count">題數</label>
-          <input id="count" type="number" min="1" max="200" placeholder="必須輸入">
-          <div class="hint">不由 PDF 自動猜</div>
+          <input id="count" type="number" min="1" max="200" placeholder="可留空">
+          <div class="hint">可留空，由卷二自動建議填入</div>
         </div>
         <div class="field" id="sectionField">
           <label for="sectionEnd">甲部最後題號</label>
@@ -559,6 +560,21 @@
       </div>
       <div class="setting-note" id="modeHint">
         題目界線由你在右側頁面預覽點選確認；工具不會猜題號、課題或分數。P1 的試題答題簿就是題目來源；如要移除答題簿外框或側邊提示，可設定左右裁切位置。若題目跨頁，起點及終點可放在不同頁，輸出會拼成一張圖。
+      </div>
+      <div class="setting-note" id="autoPanel">
+        <strong>卷二自動建議界線</strong>
+        <div class="settings-actions">
+          <label>第一題所在頁 <input id="autoFirst" type="number" min="1" value="2" style="width:5em"></label>
+          <label>最後一頁 <input id="autoLast" type="number" min="1" placeholder="最後一頁" style="width:7em"></label>
+          <button class="btn primary" id="autoBtn" type="button" disabled>自動建議界線</button>
+          <button class="btn" id="autoCancel" type="button" hidden>取消處理</button>
+        </div>
+        <p id="autoStatus" role="status">25 份 2012–2025 卷二已在本機驗收；掃描品質可能影響結果，須逐題核對總覽。只按次序編號，不辨識題號數字。沒有封面的檔案請把第一題所在頁設為 1。</p>
+        <label><input type="checkbox" id="useAdjustments" disabled> 使用自動轉正及逐頁左右裁切</label>
+        <div class="template-confirm" id="autoConfirm" hidden>已有界線，確認覆蓋？
+          <button class="btn primary" id="autoConfirmBtn" type="button">確認覆蓋</button>
+          <button class="btn" id="autoDismiss" type="button">取消</button>
+        </div>
       </div>
       <div class="settings-actions">
         <button class="btn primary" id="buildBtn" type="button">建立題目表</button>
@@ -603,6 +619,11 @@
         <div class="template-summary">頁碼位移會加到每個已設定的起點及終點頁；上下位移是加減百分點。超出目標範圍的界線會保留並列出錯誤，讓你修正。</div>
         <div class="template-summary" id="templateOffsetPreview"></div>
         <ul class="template-errors" id="templateApplyErrors" hidden></ul>
+      <div id="templateAdjustmentChoice" hidden>
+        <p>逐頁調整只適用於原掃描；請選擇如何處理後才套用。</p>
+        <label><input type="radio" name="templateAdjustment" value="keep"> 同一份 PDF 續做（保留轉正及裁切）</label><br>
+        <label><input type="radio" name="templateAdjustment" value="omit"> 另一份 PDF（不使用，須重新核對界線）</label>
+      </div>
         <div class="template-actions">
           <button class="btn primary" id="applyTemplateBtn" type="button">套用到目前題目表</button>
           <button class="btn" id="cancelTemplateBtn" type="button">取消預覽</button>
@@ -666,6 +687,13 @@
           </div>
         </div>
 
+        <div class="panel template-panel">
+          <h2>題目總覽圖</h2>
+          <button class="btn" id="overviewBtn" type="button">建立總覽圖</button>
+          <button class="btn" id="overviewDownload" type="button" disabled>下載總覽圖</button>
+          <p id="overviewStatus" role="status"></p>
+          <div id="overview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px"></div>
+        </div>
         <div class="panel output-panel">
           <div>
             <h2>檢查及輸出</h2>
@@ -688,6 +716,7 @@
   <script src="../_vendor/pdfjs-3.11.174/pdf.worker.embedded.js"></script>
   <script src="../_vendor/jszip-3.10.1/jszip.min.js"></script>
   <script src="./split-template.js"></script>
+  <script src="./auto-detect.js"></script>
   <script>
     (function () {
       "use strict";
@@ -705,7 +734,15 @@
         templateMeta: null,
         pendingTemplate: null,
         pendingTemplateSave: false,
-        savedTemplates: []
+        savedTemplates: [],
+        pageAdjustments: [],
+        autoRun: 0,
+        overviewUrls: [],
+        overviewSheets: [],
+        overviewRun: 0,
+        overviewTimer: null,
+        overviewActive: false,
+        pageViewToken: 0
       };
 
       var $ = function (id) { return document.getElementById(id); };
@@ -829,7 +866,8 @@
           leftPercent: Number(value("leftPercent")),
           rightPercent: Number(value("rightPercent")),
           sourcePageCount: state.pageCount,
-          rows: state.rows
+          rows: state.rows,
+          pageAdjustments: $("useAdjustments").checked ? state.pageAdjustments : []
         });
         var result = window.HkdseSplitTemplate.validateTemplate(template);
         return { ok: result.ok, template: template, errors: result.errors };
@@ -862,12 +900,18 @@
         });
       }
 
+      document.querySelectorAll('input[name="templateAdjustment"]').forEach(function (el) {
+        el.addEventListener("change", updateTemplateOffsetPreview);
+      });
       function updateTemplateOffsetPreview() {
         var result = currentOffsetResult();
         var preview = $("templateOffsetPreview");
         var warning = $("templateWarning");
         var errorList = $("templateApplyErrors");
         if (!result || !state.pendingTemplate) return;
+        var adjustmentChoice = $("templateAdjustmentChoice");
+        adjustmentChoice.hidden = state.pendingTemplate.version !== 2;
+
         preview.textContent = "此位移會改動 " + result.affectedCount + " 題的界線。";
         warning.textContent = result.warnings.join("\n");
         if (!state.pdf) warning.textContent = "請先載入要套用範本的 PDF。";
@@ -883,7 +927,8 @@
           errorList.appendChild(note);
         }
         errorList.hidden = errorList.children.length === 0;
-        $("applyTemplateBtn").disabled = !state.pdf || !result.canApply;
+        $("applyTemplateBtn").disabled = !state.pdf || !result.canApply ||
+          (state.pendingTemplate.version === 2 && !document.querySelector('input[name="templateAdjustment"]:checked'));
       }
 
       function showTemplatePreview(input) {
@@ -893,6 +938,7 @@
           return;
         }
         state.pendingTemplate = result.template;
+        document.querySelectorAll('input[name="templateAdjustment"]').forEach(function (el) { el.checked = false; });
         $("templateName").value = result.template.name;
         $("templateSummary").textContent = templateSummary(result.template);
         $("templatePreview").hidden = false;
@@ -1071,7 +1117,8 @@
           leftPercent: source.leftPercent,
           rightPercent: source.rightPercent,
           sourcePageCount: source.sourcePageCount,
-          rows: source.boundarySets.questions
+          rows: source.boundarySets.questions,
+          pageAdjustments: source.pageAdjustments
         });
       }
 
@@ -1165,12 +1212,23 @@
         $("rightPercent").value = String(template.rightPercent);
         $("count").value = String(result.rows.length);
         $("sectionField").style.display = usesSection() ? "" : "none";
+        clearOverview();
         state.rows = result.rows;
+        state.autoRun++;
+        $("autoCancel").hidden = true;
+        state.pageAdjustments = template.version === 2 && document.querySelector('input[name="templateAdjustment"]:checked')?.value === "keep"
+          ? template.pageAdjustments.map(function (a) {
+              return Object.assign({}, a, { page: a.page + Number($("pageOffsetInput").value) });
+            }).filter(function (a) { return a.page >= 1 && a.page <= state.pageCount; }) : [];
+        $("useAdjustments").checked = state.pageAdjustments.length > 0;
+        $("useAdjustments").disabled = !state.pageAdjustments.length;
+        showPage(state.currentPage);
         state.selected = -1;
         state.boundaryMode = "";
         state.templateMeta = { id: template.id, createdAt: template.createdAt };
         $("templateName").value = template.name;
         state.templateDirty = false;
+        updateAutoAvailability();
         $("replaceConfirm").hidden = true;
         renderTable();
         updateSelection();
@@ -1215,8 +1273,229 @@
         }
       }
 
+      function updateAutoAvailability() {
+        var supported = paper() === "P2";
+        $("autoBtn").disabled = !supported || !state.pdf;
+        $("autoStatus").textContent = supported
+          ? "25 份 2012–2025 卷二已在本機驗收；掃描品質可能影響結果，須逐題核對總覽。只按次序編號，不辨識題號數字。沒有封面的檔案請把第一題所在頁設為 1。"
+          : "暫時只支援卷二版式，請手動設定。";
+      }
+
+      function adjustmentFor(pageNumber) {
+        if (!$("useAdjustments").checked) return null;
+        return state.pageAdjustments.find(function (a) { return a.page === pageNumber; }) || null;
+      }
+
+      // 預覽、偵測與輸出共用此渲染；座標以轉正後的畫布為準。
+      async function renderPageCanvas(pdf, number, scale, angle) {
+        var page = await pdf.getPage(number);
+        var viewport = page.getViewport({ scale: scale });
+        var raw = document.createElement("canvas");
+        raw.width = Math.max(1, Math.ceil(viewport.width));
+        raw.height = Math.max(1, Math.ceil(viewport.height));
+        await page.render({ canvasContext: raw.getContext("2d"), viewport: viewport }).promise;
+        if (!angle) return raw;
+        var out = document.createElement("canvas");
+        out.width = raw.width; out.height = raw.height;
+        var ctx = out.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.translate(out.width / 2, out.height / 2);
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.drawImage(raw, -raw.width / 2, -raw.height / 2);
+        return out;
+      }
+
+      function clearOverview() {
+        state.overviewActive = false;
+        state.overviewRun++;
+        clearTimeout(state.overviewTimer);
+        state.overviewUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+        state.overviewUrls = [];
+        state.overviewSheets = [];
+        $("overview").replaceChildren();
+        $("overviewDownload").disabled = true;
+        $("overviewStatus").textContent = "";
+      }
+
+      async function suggestBoundaries() {
+        if (!state.pdf || paper() !== "P2") return;
+        var first = Number($("autoFirst").value);
+        var last = $("autoLast").value ? Number($("autoLast").value) : state.pageCount;
+        if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last > state.pageCount || first > last) {
+          $("autoStatus").textContent = "請輸入有效的起始頁及最後一頁。"; return;
+        }
+        var pdf = state.pdf, token = ++state.autoRun, found = [], adjustments = [], notes = [], lastQuestionImage = null, lastQuestionPage = 0;
+        $("autoCancel").hidden = false; $("autoBtn").disabled = true;
+        try {
+          for (var n = first; n <= last; n++) {
+            if (token !== state.autoRun || pdf !== state.pdf) return;
+            $("autoStatus").textContent = "正在處理第 " + n + " / " + last + " 頁";
+            await new Promise(function (resolve) { setTimeout(resolve, 0); });
+            var page = await pdf.getPage(n);
+            var base = page.getViewport({ scale: 1 });
+            var scale = 1500 / base.width;
+            var raw = await renderPageCanvas(pdf, n, scale, 0);
+            var image = raw.getContext("2d").getImageData(0, 0, raw.width, raw.height);
+            var angle = Math.round(window.HkdseAutoDetect.estimateSkew(image) * 1000) / 1000;
+            var corrected = angle ? await renderPageCanvas(pdf, n, scale, angle) : raw;
+            var pixels = corrected.getContext("2d").getImageData(0, 0, corrected.width, corrected.height);
+            var result = window.HkdseAutoDetect.detectPage(pixels);
+            if (result.questions.length) { lastQuestionImage = pixels; lastQuestionPage = n; }
+            if (!result.warnings.some(function (w) { return w.includes("橫向雙頁"); }))
+              adjustments.push({ page:n, angle:angle, left:result.left, right:result.right });
+            if (result.questions.length < 1 || result.questions.length > 6) result.warnings.push("請特別核對");
+            result.questions.forEach(function (q) { found.push({ page:n, start:q.start, end:q.end, warnings:result.warnings }); });
+            notes.push("第 " + n + " 頁：" + result.questions.length + " 題" + (result.warnings.length ? "（" + result.warnings.join("；") + "）" : ""));
+          }
+          if (token !== state.autoRun || pdf !== state.pdf) return;
+          if (!found.length) { $("autoStatus").textContent = notes.join("\n") + "\n沒有偵測到題目。"; return; }
+          // 最後有題號的一頁可能早於 PDF 的最後一頁。
+          if (lastQuestionImage) {
+            var finalResult = window.HkdseAutoDetect.detectPage(lastQuestionImage, { lastPage:true });
+            var finalRows = found.filter(function (q) { return q.page === lastQuestionPage; });
+            finalResult.questions.forEach(function (q, i) {
+              if (finalRows[i]) { finalRows[i].start = q.start; finalRows[i].end = q.end; }
+            });
+          }
+          var expected = Number(value("count"));
+          if (!expected && found.length !== 45) notes.push("卷二通常有 45 題，請檢查第一題所在頁及總覽。");
+          if (expected > 0 && expected !== found.length) notes.push("警告：預期 " + expected + " 題，偵測到 " + found.length + " 題。");
+          if (found.length > 200) { $("autoStatus").textContent = "偵測超過 200 題，請縮小頁碼範圍。"; return; }
+          state.rows = found.map(function (q, i) {
+            return { number:i+1, section:defaultSection(i+1), name:outputName(i+1), customName:false, customSection:false,
+              start:{ page:q.page, percent:q.start }, end:{ page:q.page, percent:q.end }, warnings:q.warnings };
+          });
+          state.pageAdjustments = adjustments;
+          $("useAdjustments").disabled = false; $("useAdjustments").checked = true;
+          $("count").value = String(found.length);
+          state.selected = -1; state.templateDirty = true; state.templateMeta = null;
+          clearOverview(); renderTable(); updateSelection(); validate(false);
+          await showPage(state.currentPage);
+          $("autoStatus").textContent = "已建議 " + found.length + " 題。請核對總覽。\n" + notes.join("\n");
+          await buildOverview();
+        } catch (error) {
+          if (token === state.autoRun) $("autoStatus").textContent = "自動建議失敗：" + error.message;
+        } finally {
+          if (token === state.autoRun) { $("autoCancel").hidden = true; $("autoBtn").disabled = paper() !== "P2" || !state.pdf; }
+        }
+      }
+
+      async function buildOverview() {
+        if (!state.pdf || !state.rows.length) { $("overviewStatus").textContent = "請先建立題目表。"; return; }
+        clearOverview();
+        state.overviewActive = true;
+        var run = state.overviewRun, pdf = state.pdf, rows = state.rows.slice();
+        var cache = {}, sheet = null, ctx = null, y = 0;
+        try {
+          for (var i = 0; i < rows.length; i++) {
+            if (pdf !== state.pdf || run !== state.overviewRun) return;
+            var row = rows[i], card = document.createElement("button");
+            card.className = "btn"; card.type = "button";
+            card.style.cssText = "display:flex;flex-direction:column;gap:6px;border:1px solid #8291a4;min-width:0";
+            var label = document.createElement("span"); label.textContent = row.name;
+            card.appendChild(label);
+            if ((row.warnings || []).length) {
+              var note = document.createElement("small"); note.textContent = row.warnings.join("；"); card.appendChild(note);
+            }
+            card.addEventListener("click", function (index) { return function () {
+              selectRow(index); var coord = parseCoord(state.rows[index], "start"); if (coord) showPage(coord.page);
+            }; }(i));
+            var image = null;
+            try {
+              image = await renderCropCanvas(row, 100, cache);
+              var thumb = document.createElement("canvas");
+              thumb.width = Math.min(640, image.width);
+              thumb.height = Math.max(1, Math.round(image.height * thumb.width / image.width));
+              thumb.style.cssText = "width:100%;height:auto";
+              thumb.getContext("2d").drawImage(image, 0, 0, thumb.width, thumb.height);
+              card.appendChild(thumb);
+            } catch (error) { label.textContent += "（界線未完成）"; }
+            if (pdf !== state.pdf || run !== state.overviewRun) return;
+            $("overview").appendChild(card);
+            // 每行按最高圖片決定高度，避免截去長題。
+            if (i % 18 === 0) { sheet = null; y = 0; }
+            if (i % 3 === 0) {
+              var rowImages = [{row:row, image:image}];
+              for (var j = i + 1; j < Math.min(i + 3, rows.length); j++) {
+                try { rowImages.push({row:rows[j], image:await renderCropCanvas(rows[j], 100, cache)}); }
+                catch (error) { rowImages.push({row:rows[j], image:null}); }
+              }
+              if (pdf !== state.pdf || run !== state.overviewRun) return;
+              var heights = rowImages.map(function (item) {
+                return item.image ? Math.ceil(item.image.height * Math.min(1, 620/item.image.width)) : 80;
+              });
+              var rowHeight = Math.max.apply(null, heights) + 70;
+              if (!sheet || y + rowHeight > sheet.height) {
+                var next = document.createElement("canvas"); next.width = 1920; next.height = Math.max(2600, rowHeight);
+                var nextCtx = next.getContext("2d"); nextCtx.fillStyle = "#fff"; nextCtx.fillRect(0,0,next.width,next.height);
+                state.overviewSheets.push(next); sheet = next; ctx = nextCtx; y = 0;
+              }
+              rowImages.forEach(function (item, col) {
+                var x = col*640;
+                ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(x+2,y+2,636,rowHeight-4);
+                ctx.fillStyle = "#111"; ctx.font = "22px sans-serif"; ctx.fillText(item.row.name,x+12,y+28,610);
+                if (item.image) {
+                  var f = Math.min(1,620/item.image.width);
+                  ctx.drawImage(item.image,x+10,y+42,item.image.width*f,item.image.height*f);
+                }
+              });
+              y += rowHeight;
+            }
+          }
+          // 下載畫布只保留已繪製的行，移除最後一張及溢出分張的底部空白。
+          state.overviewSheets = state.overviewSheets.map(function (original) {
+            var pixels = original.getContext("2d").getImageData(0,0,original.width,original.height).data;
+            var bottom = original.height - 1;
+            outer: for (; bottom >= 0; bottom--) {
+              for (var x=0; x<original.width; x++) {
+                var i=(bottom*original.width+x)*4;
+                if (pixels[i]<245 || pixels[i+1]<245 || pixels[i+2]<245) break outer;
+              }
+            }
+            var cropped=document.createElement("canvas");
+            cropped.width=original.width; cropped.height=Math.min(original.height,Math.max(1,bottom+5));
+            cropped.getContext("2d").drawImage(original,0,0);
+            return cropped;
+          });
+          $("overviewDownload").disabled = !state.overviewSheets.length;
+          $("overviewStatus").textContent = "總覽已建立。修改界線後會更新總覽。";
+        } finally { cache.canvas = null; }
+      }
+
+      $("autoBtn").addEventListener("click", function () {
+        var has = state.rows.some(function (r) { return hasCoordinateValue(r.start.page) || hasCoordinateValue(r.end.page); });
+        if (has) $("autoConfirm").hidden = false; else suggestBoundaries();
+      });
+      $("autoConfirmBtn").addEventListener("click", function () { $("autoConfirm").hidden = true; suggestBoundaries(); });
+      $("autoDismiss").addEventListener("click", function () { $("autoConfirm").hidden = true; });
+      $("autoCancel").addEventListener("click", function () {
+        state.autoRun++; $("autoCancel").hidden = true; updateAutoAvailability(); $("autoStatus").textContent = "已取消處理。";
+      });
+      $("useAdjustments").addEventListener("change", function () {
+        setStatus("轉正及裁切設定已變更，請重新核對界線。", "warn");
+        showPage(state.currentPage); refreshOverview();
+      });
+      function refreshOverview() {
+        var hadOverview = state.overviewActive;
+        clearOverview();
+        if (hadOverview) {
+          state.overviewActive = true;
+          state.overviewTimer = setTimeout(buildOverview, 400);
+        }
+      }
+      $("overviewBtn").addEventListener("click", buildOverview);
+      $("overviewDownload").addEventListener("click", function () {
+        state.overviewSheets.forEach(function (canvas, index) {
+          canvas.toBlob(function (blob) {
+            if (blob) downloadBlob(blob, numberValue("year") + "_" + paper() + "_" + value("language") +
+              "_overview" + (state.overviewSheets.length > 1 ? "_" + (index + 1) : "") + ".jpg");
+          }, "image/jpeg", .92);
+        });
+      });
+
       async function showPage(pageNumber) {
         if (!state.pdf || pageNumber < 1 || pageNumber > state.pageCount) return;
+        var viewToken = ++state.pageViewToken;
         state.currentPage = pageNumber;
         document.querySelectorAll(".thumb").forEach(function (el) {
           el.classList.toggle("active", Number(el.dataset.page) === pageNumber);
@@ -1227,13 +1506,11 @@
         var base = page.getViewport({ scale: 1 });
         var maxWidth = Math.max(420, Math.min(900, document.querySelector(".page-view").clientWidth - 20));
         var scale = Math.min(1.25, maxWidth / base.width);
-        var viewport = page.getViewport({ scale: scale });
-        pageCanvas.width = Math.max(1, Math.round(viewport.width));
-        pageCanvas.height = Math.max(1, Math.round(viewport.height));
-        await page.render({
-          canvasContext: pageCanvas.getContext("2d"),
-          viewport: viewport
-        }).promise;
+        var adjustment = adjustmentFor(pageNumber);
+        var canvas = await renderPageCanvas(state.pdf, pageNumber, scale, adjustment ? adjustment.angle : 0);
+        if (viewToken !== state.pageViewToken) return;
+        pageCanvas.width = canvas.width; pageCanvas.height = canvas.height;
+        pageCanvas.getContext("2d").drawImage(canvas, 0, 0);
         $("pageMeta").textContent = "第 " + pageNumber + " / " + state.pageCount + " 頁";
       }
 
@@ -1247,15 +1524,31 @@
           return;
         }
         var token = ++state.loadingToken;
+        state.autoRun++;
+        $("autoCancel").hidden = true;
         try {
           setStatus("正在讀取 PDF...", "warn");
           var data = await file.arrayBuffer();
           var pdf = await window.pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise;
           if (token !== state.loadingToken) return;
+          state.autoRun++;
+          state.pageAdjustments = [];
+          $("useAdjustments").checked = false;
+          $("useAdjustments").disabled = true;
+          clearOverview();
+          state.rows = [];
+          state.selected = -1;
+          state.boundaryMode = "";
+          state.templateMeta = null;
+          state.templateDirty = false;
+          renderTable(); updateSelection(); validate(false);
           state.file = file;
           state.pdf = pdf;
           state.pageCount = pdf.numPages;
           state.currentPage = 1;
+          $("autoLast").placeholder = String(pdf.numPages);
+          $("autoLast").value = "";
+          updateAutoAvailability();
           fileLine.classList.add("show");
           fileName.textContent = file.name;
           fileMeta.textContent = pdf.numPages + " 頁・" + Math.round(file.size / 1024) + " KB";
@@ -1264,6 +1557,7 @@
           if (state.pendingTemplate && !$('templatePreview').hidden) updateTemplateOffsetPreview();
           setStatus("PDF 已載入。請輸入題數，建立題目表。", "good");
         } catch (error) {
+          if (token !== state.loadingToken) return;
           state.file = null;
           state.pdf = null;
           state.pageCount = 0;
@@ -1283,6 +1577,7 @@
           return;
         }
         state.rows = [];
+        clearOverview();
         state.templateDirty = true;
         state.templateMeta = null;
         state.selected = -1;
@@ -1470,6 +1765,7 @@
         percent = Math.max(0, Math.min(100, Math.round(percent * 10) / 10));
         row[state.boundaryMode] = { page: state.currentPage, percent: percent };
         markTemplateDirty();
+        refreshOverview();
         var side = state.boundaryMode;
         state.boundaryMode = "";
         renderTable();
@@ -1490,6 +1786,7 @@
         var index = Number(tr.dataset.index);
         var row = state.rows[index];
         markTemplateDirty();
+        refreshOverview();
         var field = event.target.dataset.field;
         if (field === "name") {
           row.name = event.target.value;
@@ -1518,6 +1815,7 @@
         row.section = event.target.value;
         row.customSection = true;
         markTemplateDirty();
+        refreshOverview();
         renderTable();
         updateSelection();
         validate(false);
@@ -1530,17 +1828,24 @@
         if (!row) return;
         row.start = { page: "", percent: "" };
         row.end = { page: "", percent: "" };
+        refreshOverview();
         markTemplateDirty();
         renderTable();
         updateSelection();
         validate(false);
       });
 
+      updateAutoAvailability();
       $("buildBtn").addEventListener("click", makeRows);
 
       ["paper", "year", "language", "kind", "format", "sectionEnd", "leftPercent", "rightPercent"].forEach(function (id) {
         $(id).addEventListener("change", function () {
+          if (id === "paper") {
+            state.autoRun++;
+            $("autoCancel").hidden = true;
+          }
           markTemplateDirty();
+          refreshOverview();
           state.rows.forEach(function (row) {
             if (!row.customName) row.name = outputName(row.number);
             if (!usesSection()) {
@@ -1550,6 +1855,7 @@
             }
           });
           $("sectionField").style.display = usesSection() ? "" : "none";
+          updateAutoAvailability();
           renderTable();
           updateSelection();
           validate(false);
@@ -1558,9 +1864,16 @@
 
       $("resetBtn").addEventListener("click", function () {
         state.loadingToken += 1;
+        state.autoRun++;
+        state.pageAdjustments = [];
+        $("useAdjustments").checked = false;
+        $("useAdjustments").disabled = true;
+        clearOverview();
         state.file = null;
         state.pdf = null;
         state.pageCount = 0;
+        updateAutoAvailability();
+        $("autoCancel").hidden = true;
         state.currentPage = 1;
         state.selected = -1;
         state.boundaryMode = "";
@@ -1619,11 +1932,12 @@
             "left_percent", "right_percent", "filename"].join(",")
         ];
         state.rows.forEach(function (row) {
+          var adjustment = adjustmentFor(Number(row.start.page));
           lines.push([
             paper(), numberValue("year"), value("language"), value("kind"),
             stableId(row.number), row.section, row.start.page, row.start.percent,
-            row.end.page, row.end.percent, value("leftPercent"),
-            value("rightPercent"), row.name
+            row.end.page, row.end.percent, adjustment ? adjustment.left : value("leftPercent"),
+            adjustment ? adjustment.right : value("rightPercent"), row.name
           ].map(csvCell).join(","));
         });
         var newline = String.fromCharCode(13, 10);
@@ -1641,8 +1955,7 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
       }
 
-      async function renderCrop(row) {
-        var dpi = Number(value("dpi"));
+      async function renderCropCanvas(row, dpi, cache) {
         var crop = horizontalCrop();
         var start = parseCoord(row, "start");
         var end = parseCoord(row, "end");
@@ -1652,17 +1965,17 @@
         var totalHeight = 0;
         var maxWidth = 0;
         for (var pageNumber = start.page; pageNumber <= end.page; pageNumber += 1) {
-          var page = await state.pdf.getPage(pageNumber);
-          var viewport = page.getViewport({ scale: scale });
-          var full = document.createElement("canvas");
-          full.width = Math.max(1, Math.ceil(viewport.width));
-          full.height = Math.max(1, Math.ceil(viewport.height));
-          await page.render({
-            canvasContext: full.getContext("2d"),
-            viewport: viewport
-          }).promise;
-          var left = Math.floor(full.width * crop.left / 100);
-          var right = Math.ceil(full.width * crop.right / 100);
+          var adjustment = adjustmentFor(pageNumber);
+          var angle = adjustment ? adjustment.angle : 0;
+          var key = pageNumber + ":" + dpi + ":" + angle;
+          var full;
+          if (cache && cache.key === key && cache.pdf === state.pdf) full = cache.canvas;
+          else {
+            full = await renderPageCanvas(state.pdf, pageNumber, scale, angle);
+            if (cache) { cache.key = key; cache.pdf = state.pdf; cache.canvas = full; }
+          }
+          var left = Math.floor(full.width * (adjustment ? adjustment.left : crop.left) / 100);
+          var right = Math.ceil(full.width * (adjustment ? adjustment.right : crop.right) / 100);
           var top = pageNumber === start.page ? Math.floor(full.height * start.percent / 100) : 0;
           var bottom = pageNumber === end.page ? Math.ceil(full.height * end.percent / 100) : full.height;
           left = Math.max(0, Math.min(full.width - 1, left));
@@ -1695,6 +2008,11 @@
           context.drawImage(piece, 0, y);
           y += piece.height;
         });
+        return output;
+      }
+
+      async function renderCrop(row, cache) {
+        var output = await renderCropCanvas(row, Number(value("dpi")), cache);
         var mime = value("format") === "jpg" ? "image/jpeg" : "image/png";
         var quality = value("format") === "jpg" ? 0.94 : undefined;
         return await new Promise(function (resolve, reject) {
@@ -1732,13 +2050,15 @@
         var zip = new window.JSZip();
         try {
           progressEl.classList.add("show");
+          var cache = {};
           for (var i = 0; i < state.rows.length; i += 1) {
             var row = state.rows[i];
             setStatus("正在切割第 " + row.number + " / " + state.rows.length + " 題...", "warn");
-            var blob = await renderCrop(row);
+            var blob = await renderCrop(row, cache);
             zip.file(row.name, blob);
             progressBar.style.width = Math.round(((i + 1) / (state.rows.length + 1)) * 100) + "%";
           }
+          cache.canvas = null;
           zip.file("manifest.csv", manifestText());
           var result = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
           var name = String(numberValue("year")) + "_" + paper() + "_" +
