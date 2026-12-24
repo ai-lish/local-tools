@@ -235,6 +235,48 @@
       "managedBy": "math-lish/local-tools"
     },
     {
+      "source": "tools/hkdse-question-split/guide.html",
+      "destination": "tools/hkdse-question-split/guide.html",
+      "publicMode": "offline-single-file",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-question-split/guide/1-settings.webp",
+      "destination": "tools/hkdse-question-split/guide/1-settings.webp",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-question-split/guide/2-auto.webp",
+      "destination": "tools/hkdse-question-split/guide/2-auto.webp",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-question-split/guide/3-overview.webp",
+      "destination": "tools/hkdse-question-split/guide/3-overview.webp",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-question-split/guide/4-adjust.webp",
+      "destination": "tools/hkdse-question-split/guide/4-adjust.webp",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-question-split/guide/5-output.webp",
+      "destination": "tools/hkdse-question-split/guide/5-output.webp",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-question-split/guide/6-template.webp",
+      "destination": "tools/hkdse-question-split/guide/6-template.webp",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
       "source": "tools/hkdse-question-split/index.html",
       "destination": "tools/hkdse-question-split/index.html",
       "publicMode": "offline-single-file",
@@ -1607,7 +1649,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.23.3",
+      "version": "2026.12.23.5",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -1657,6 +1699,13 @@
         "tools/hkdse-question-split/index.html",
         "tools/hkdse-question-split/split-template.js",
         "tools/hkdse-question-split/auto-detect.js",
+        "tools/hkdse-question-split/guide.html",
+        "tools/hkdse-question-split/guide/1-settings.webp",
+        "tools/hkdse-question-split/guide/2-auto.webp",
+        "tools/hkdse-question-split/guide/3-overview.webp",
+        "tools/hkdse-question-split/guide/4-adjust.webp",
+        "tools/hkdse-question-split/guide/5-output.webp",
+        "tools/hkdse-question-split/guide/6-template.webp",
         "tools/conduct-grade-average/index.html",
         "tools/zip-batch-extract/index.html",
         "tools/zip-batch-extract/app.js",
@@ -2472,7 +2521,7 @@
     {
       "id": "hkdse-question-split",
       "title": "HKDSE 試卷逐題切圖工具",
-      "version": "2026.12.23.3",
+      "version": "2026.12.23.5",
       "entry": "tools/hkdse-question-split/index.html",
       "entries": [
         "tools/hkdse-question-split/index.html"
@@ -2481,6 +2530,13 @@
         "tools/hkdse-question-split/index.html",
         "tools/hkdse-question-split/split-template.js",
         "tools/hkdse-question-split/auto-detect.js",
+        "tools/hkdse-question-split/guide.html",
+        "tools/hkdse-question-split/guide/1-settings.webp",
+        "tools/hkdse-question-split/guide/2-auto.webp",
+        "tools/hkdse-question-split/guide/3-overview.webp",
+        "tools/hkdse-question-split/guide/4-adjust.webp",
+        "tools/hkdse-question-split/guide/5-output.webp",
+        "tools/hkdse-question-split/guide/6-template.webp",
         "tools/_vendor/pdfjs-3.11.174/pdf.min.js",
         "tools/_vendor/pdfjs-3.11.174/pdf.worker.min.js",
         "tools/_vendor/pdfjs-3.11.174/pdf.worker.embedded.js",

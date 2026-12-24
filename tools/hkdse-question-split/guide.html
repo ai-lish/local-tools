@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用簡介｜HKDSE PDF 逐題切圖</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1017; --panel:#121a26; --line:#2a3648; --text:#e8eef7; --muted:#a3b1c4; --accent:#6ea8ff; --warn:#f2b84b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; }
+    a { color: var(--accent); }
+    header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    main { width: min(100% - 32px, 900px); margin: 0 auto; padding: 28px 0 64px; }
+    h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.3; }
+    h2 { margin: 44px 0 10px; font-size: 23px; line-height: 1.4; }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 12px; padding-left: 1.3em; }
+    li { margin-bottom: 6px; }
+    figure { margin: 14px 0 0; }
+    figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+    figcaption { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    .open { display: inline-block; margin-top: 6px; padding: 10px 18px; border-radius: 10px; background: #2f6fe0; color: #fff; font-weight: 700; text-decoration: none; }
+    .note { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+    .table { overflow-x: auto; }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 14px; }
+    code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>HKDSE PDF 逐題切圖</strong>
+    <a href="index.html">返回工具</a>
+  </header>
+  <main>
+    <h1>使用簡介</h1>
+    <p>把一份試卷 PDF 切成一題一張圖。工具會先建議每題的位置，你核對後便可一次下載。</p>
+    <p>PDF 只在你的瀏覽器內處理，不會上載。工具不附試卷，請使用你自己持有的檔案。</p>
+    <a class="open" href="index.html">開啟工具</a>
+
+    <h2>1. 放入試卷，選好設定</h2>
+    <p>拖入 PDF，然後選卷別、年份、語言。「題數」可以留空。</p>
+    <figure><img src="guide/1-settings.webp" alt="已載入示範試卷，卷別選了 P1，年份 2024"><figcaption>本頁截圖所用的是自擬的示範試卷，共五題。</figcaption></figure>
+
+    <h2>2. 按「自動建議界線」</h2>
+    <p>先看「第一題所在頁」。有封面的試卷通常是第 2 頁；沒有封面便改為 1。工具會自動轉正歪斜的掃描頁，再找出每題的開始和結束。</p>
+    <figure><img src="guide/2-auto.webp" alt="自動建議完成，列出每頁找到的題數"><figcaption>完成後會列出每頁找到多少題。示範試卷只有五題，所以出現題數提示。</figcaption></figure>
+
+    <h2>3. 逐題核對總覽圖</h2>
+    <p>看每張圖的題號、圖形、表格和分數是否齊全，以及題數和次序是否正確。</p>
+    <figure><img src="guide/3-overview.webp" alt="五張題目縮圖，答題線和外框已剪走"><figcaption>答題線和外框會剪走，只留下題目。</figcaption></figure>
+    <p class="note" style="margin-top:14px">工具只按先後次序編號，不會讀題號。如果 PDF 缺頁或重複了一頁，之後的檔名便會錯位，所以必須對照圖上的題號。</p>
+
+    <h2>4. 修正不準的題目</h2>
+    <ul>
+      <li>按總覽圖內的題目，工具會跳到該頁。</li>
+      <li>按「設定起點」或「設定終點」，再在「頁面預覽」上按一下新位置。</li>
+      <li>也可以直接改表內的頁碼和百分比。題目跨頁時，把終點設在下一頁，輸出會拼成一張長圖。</li>
+    </ul>
+    <figure><img src="guide/4-adjust.webp" alt="左邊是頁面預覽，右邊是題目表，第 3 題已選取"></figure>
+
+    <h2>5. 下載</h2>
+    <p>檢查通過後，按「下載逐題 ZIP」。</p>
+    <figure><img src="guide/5-output.webp" alt="檢查及輸出一欄，有下載目前一題和下載逐題 ZIP 兩個按鈕"></figure>
+    <p style="margin-top:12px">檔名例子：卷一及卷二是 <code>2024Q01_q.png</code>；M1 及 M2 是 <code>2024AQ01_q.png</code>；英文版會加上 <code>_en</code>。</p>
+
+    <h2>6. 留待下次再做</h2>
+    <p>在「界線範本」匯出 JSON，或儲存到此瀏覽器。下次先載入同一份 PDF，再套用範本，並選「同一份 PDF 續做」。</p>
+    <figure><img src="guide/6-template.webp" alt="界線範本一欄，已匯出範本"></figure>
+
+    <h2>各卷別適用情況</h2>
+    <div class="table"><table>
+      <thead><tr><th>卷別</th><th>通常題數</th><th>甲部最後題號</th><th>測試情況</th></tr></thead>
+      <tbody>
+        <tr><td>卷一（P1）</td><td>19（2016 年 20）</td><td>14</td><td>已試 24 份 2012–2025 年中、英文卷</td></tr>
+        <tr><td>卷二（P2）</td><td>45</td><td>不用設定</td><td>已試 25 份 2012–2025 年中、英文卷</td></tr>
+        <tr><td>M2</td><td>12 至 14</td><td>2012–13 年：10<br>2014、2024–25 年：9<br>2015–23 年：8</td><td>已試 22 份 2012–2025 年中、英文卷</td></tr>
+        <tr><td>M1</td><td>按試卷</td><td>按試卷</td><td>未用真卷測試，請加倍小心核對</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>常見問題</h2>
+    <ul>
+      <li><strong>找不到題目：</strong>先檢查卷別和第一題所在頁。一頁印了兩頁的掃描檔不適用，請先分成單頁，或改用手動設定。</li>
+      <li><strong>題數太多或太少：</strong>看狀態文字列出的每頁題數，找出不對的一頁，再改表內的界線。</li>
+      <li><strong>圖邊有一小截直線：</strong>紙張掃描時彎曲所致。可取消「使用自動轉正及逐頁左右裁切」，改用自己的左右裁切位置，但要重新核對所有界線。</li>
+      <li><strong>評卷參考：</strong>自動建議是為試題而設。評卷參考請填題數，按「建立題目表」，再逐題設定界線。</li>
+    </ul>
+    <p>切出來的圖片仍屬原試卷內容，使用和分享時請留意版權。</p>
+    <a class="open" href="index.html">開啟工具</a>
+  </main>
+</body>
+</html>

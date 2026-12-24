@@ -204,7 +204,7 @@
         if (!isObject(a)) { errors.push("逐頁調整格式錯誤。"); return; }
         addUnknownKeyErrors(a, ["page", "angle", "left", "right"], "逐頁調整", errors);
         if (!Number.isInteger(a.page) || a.page < 1 || a.page > value.sourcePageCount || seenPages.has(a.page) ||
-            !isFiniteNumber(a.angle) || Math.abs(a.angle) > 1.2 || !isFiniteNumber(a.left) ||
+            !isFiniteNumber(a.angle) || Math.abs(a.angle) > 5 || !isFiniteNumber(a.left) ||
             !isFiniteNumber(a.right) || a.left < 0 || a.right > 100 || a.left >= a.right)
           errors.push("逐頁調整的頁碼、角度或裁切範圍不正確。");
         seenPages.add(a.page);
