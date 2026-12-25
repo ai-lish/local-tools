@@ -529,12 +529,12 @@
         <div class="field">
           <label for="count">題數</label>
           <input id="count" type="number" min="1" max="200" placeholder="可留空">
-          <div class="hint">可留空，由自動建議填入</div>
+          <div class="hint">可留空；手動輸入的題數會保留作比對，工具填入的題數不會當成預期題數。</div>
         </div>
         <div class="field" id="sectionField">
           <label for="sectionEnd">甲部最後題號</label>
           <input id="sectionEnd" type="number" min="0" max="200" value="8">
-          <div class="hint" id="sectionHint">只作初始分類，逐題可改</div>
+          <div class="hint" id="sectionHint">P1 預設 14；改卷別或年份時自動更新。手動修改或套用範本後會保留；逐題可改。</div>
         </div>
         <div class="field">
           <label for="dpi">輸出 DPI</label>
@@ -725,6 +725,64 @@
     (function () {
       "use strict";
 
+      // 卷別及年份的甲部題號預設；null 表示卷二不使用此欄。
+      function automaticSectionEndFor(paperName, yearValue) {
+        var year = Number(yearValue);
+        if (paperName === "P1") return 14;
+        if (paperName === "M1") return 8;
+        if (paperName === "M2") {
+          if (year === 2012 || year === 2013) return 10;
+          if (year === 2014 || year === 2024 || year === 2025) return 9;
+          return 8;
+        }
+        return null;
+      }
+
+      function automaticSectionEndAfterChange(paperName, yearValue, changedField, customized) {
+        if (customized || (changedField !== "paper" && changedField !== "year")) return null;
+        return automaticSectionEndFor(paperName, yearValue);
+      }
+
+      function refreshRowSections(rows, paperName, sectionEnd, changedField) {
+        var usesSectionValue = paperName === "P1" || paperName === "M1" || paperName === "M2";
+        rows.forEach(function (row) {
+          if (!usesSectionValue) row.section = "";
+          else if (!row.customSection || changedField === "sectionEnd") {
+            row.section = Number(row.number) <= Number(sectionEnd) ? "甲部" : "乙部";
+          }
+        });
+      }
+
+      function questionCountAfterPdfLoad(displayValue, countOrigin, userExpectedValue) {
+        if (countOrigin !== "tool") return { value: displayValue, origin: countOrigin };
+        if (String(userExpectedValue || "").trim()) {
+          return { value: String(userExpectedValue), origin: "user" };
+        }
+        return { value: "", origin: "" };
+      }
+
+      function questionCountWarnings(paperName, foundCount, userExpectedValue) {
+        var expected = Number(userExpectedValue);
+        var notes = [];
+        if (!expected && !isUsualQuestionCount(paperName, foundCount)) {
+          var usualText = paperName === "P2" ? "卷二通常有 45 題" :
+            paperName === "P1" ? "卷一通常有 19 題" :
+            paperName === "M2" ? "M2 通常有 12 至 14 題" : "題數";
+          notes.push(usualText + "，請檢查第一題所在頁及總覽。");
+        }
+        if (expected > 0 && expected !== foundCount) {
+          notes.push("警告：預期 " + expected + " 題，偵測到 " + foundCount + " 題。");
+        }
+        return notes;
+      }
+
+      function isUsualQuestionCount(paperName, count) {
+        if (paperName === "P2") return count === 45;
+        if (paperName === "P1") return count === 19;
+        if (paperName === "M2") return count >= 12 && count <= 14;
+        return true;
+      }
+
       var state = {
         file: null,
         pdf: null,
@@ -740,6 +798,9 @@
         pendingTemplateSave: false,
         savedTemplates: [],
         pageAdjustments: [],
+        sectionEndCustomized: false,
+        countOrigin: "",
+        userExpectedCount: "",
         autoRun: 0,
         overviewUrls: [],
         overviewSheets: [],
@@ -808,6 +869,16 @@
         if (!usesSection()) return "";
         var end = numberValue("sectionEnd");
         return number <= end ? "甲部" : "乙部";
+      }
+
+      function updateAutomaticSectionEnd(changedField) {
+        var end = automaticSectionEndAfterChange(paper(), value("year"), changedField, state.sectionEndCustomized);
+        if (end !== null) $("sectionEnd").value = String(end);
+      }
+
+      function setToolQuestionCount(count) {
+        $("count").value = String(count);
+        state.countOrigin = "tool";
       }
 
       function extension() {
@@ -1212,9 +1283,10 @@
         $("format").value = template.outputFormat;
         $("dpi").value = String(template.dpi);
         $("sectionEnd").value = String(template.sectionEnd);
+        state.sectionEndCustomized = true;
         $("leftPercent").value = String(template.leftPercent);
         $("rightPercent").value = String(template.rightPercent);
-        $("count").value = String(result.rows.length);
+        setToolQuestionCount(result.rows.length);
         $("sectionField").style.display = usesSection() ? "" : "none";
         clearOverview();
         state.rows = result.rows;
@@ -1284,8 +1356,10 @@
         M1: "沿用卷一及 M2 的答題簿規則，未以 M1 真卷驗收；"
       };
       var sectionHints = {
-        P1: "卷一通常為 14；逐題可改",
-        M2: "2012–13 年為 10；2014、2024–25 年為 9；其餘為 8"
+        P2: "卷二不使用此欄。",
+        P1: "預設 14；改卷別或年份時自動更新。手動修改或套用範本後會保留；逐題可改。",
+        M2: "改卷別或年份時按規則更新：2012–13 年為 10；2014、2024–25 年為 9；其餘為 8。手動修改或套用範本後會保留。",
+        M1: "改卷別或年份時預設為 8；手動修改或套用範本後會保留；逐題可改。"
       };
       var usualCounts = {
         P2: "卷二通常有 45 題",
@@ -1393,9 +1467,7 @@
               if (finalRows[i]) { finalRows[i].start = q.start; finalRows[i].end = q.end; }
             });
           }
-          var expected = Number(value("count"));
-          if (!expected && !isUsualCount(found.length)) notes.push(usualCounts[paper()] + "，請檢查第一題所在頁及總覽。");
-          if (expected > 0 && expected !== found.length) notes.push("警告：預期 " + expected + " 題，偵測到 " + found.length + " 題。");
+          notes.push.apply(notes, questionCountWarnings(paper(), found.length, state.userExpectedCount));
           if (found.length > 200) { $("autoStatus").textContent = "偵測超過 200 題，請縮小頁碼範圍。"; return; }
           state.rows = found.map(function (q, i) {
             return { number:i+1, section:defaultSection(i+1), name:outputName(i+1), customName:false, customSection:false,
@@ -1403,7 +1475,7 @@
           });
           state.pageAdjustments = adjustments;
           $("useAdjustments").disabled = false; $("useAdjustments").checked = true;
-          $("count").value = String(found.length);
+          setToolQuestionCount(found.length);
           state.selected = -1; state.templateDirty = true; state.templateMeta = null;
           clearOverview(); renderTable(); updateSelection(); validate(false);
           await showPage(state.currentPage);
@@ -1559,6 +1631,9 @@
           setStatus("請選擇 PDF 檔案。", "bad");
           return;
         }
+        var countState = questionCountAfterPdfLoad(value("count"), state.countOrigin, state.userExpectedCount);
+        $("count").value = countState.value;
+        state.countOrigin = countState.origin;
         var token = ++state.loadingToken;
         state.autoRun++;
         $("autoCancel").hidden = true;
@@ -1871,6 +1946,15 @@
         validate(false);
       });
 
+      $("count").addEventListener("input", function () {
+        state.userExpectedCount = this.value.trim();
+        state.countOrigin = state.userExpectedCount ? "user" : "";
+      });
+      $("sectionEnd").addEventListener("input", function () {
+        state.sectionEndCustomized = true;
+      });
+
+      updateAutomaticSectionEnd("paper");
       updateAutoAvailability();
       $("buildBtn").addEventListener("click", makeRows);
 
@@ -1880,16 +1964,14 @@
             state.autoRun++;
             $("autoCancel").hidden = true;
           }
+          if (id === "sectionEnd") state.sectionEndCustomized = true;
+          else if (id === "paper" || id === "year") updateAutomaticSectionEnd(id);
           markTemplateDirty();
           refreshOverview();
           state.rows.forEach(function (row) {
             if (!row.customName) row.name = outputName(row.number);
-            if (!usesSection()) {
-              row.section = "";
-            } else if (!row.customSection || id === "sectionEnd") {
-              row.section = defaultSection(row.number);
-            }
           });
+          refreshRowSections(state.rows, paper(), numberValue("sectionEnd"), id);
           $("sectionField").style.display = usesSection() ? "" : "none";
           updateAutoAvailability();
           renderTable();
@@ -1901,6 +1983,11 @@
       $("resetBtn").addEventListener("click", function () {
         state.loadingToken += 1;
         state.autoRun++;
+        var countState = questionCountAfterPdfLoad(value("count"), state.countOrigin, state.userExpectedCount);
+        $("count").value = countState.value;
+        state.countOrigin = countState.origin;
+        state.sectionEndCustomized = false;
+        updateAutomaticSectionEnd("paper");
         state.pageAdjustments = [];
         $("useAdjustments").checked = false;
         $("useAdjustments").disabled = true;

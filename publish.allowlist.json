@@ -1651,7 +1651,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.25.3",
+      "version": "2026.12.25.7",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -2525,7 +2525,7 @@
     {
       "id": "hkdse-question-split",
       "title": "HKDSE 試卷逐題切圖工具",
-      "version": "2026.12.23.5",
+      "version": "2026.12.25.7",
       "entry": "tools/hkdse-question-split/index.html",
       "entries": [
         "tools/hkdse-question-split/index.html"
