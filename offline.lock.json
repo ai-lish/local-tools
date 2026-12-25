@@ -2,22 +2,22 @@
   "version": 1,
   "packages": {
     "image-upscaler": {
-      "version": "2026.11.13",
-      "contentHash": "eb2ca70eb83d",
-      "fileCount": 1,
-      "byteLength": 65369
+      "version": "2026.12.25.2",
+      "contentHash": "2eb30f9588da",
+      "fileCount": 2,
+      "byteLength": 77491
     },
     "photo-merge": {
-      "version": "2026.12.25.1",
-      "contentHash": "8f988d07e362",
-      "fileCount": 1,
-      "byteLength": 24155
+      "version": "2026.12.25.3",
+      "contentHash": "6c1cee5e2322",
+      "fileCount": 2,
+      "byteLength": 33333
     },
     "core-all": {
-      "version": "2026.12.25.1",
-      "contentHash": "18c411390d69",
-      "fileCount": 49,
-      "byteLength": 5153862
+      "version": "2026.12.25.3",
+      "contentHash": "0029c03b2550",
+      "fileCount": 50,
+      "byteLength": 5154227
     },
     "pdf-marking": {
       "version": "2026.11.27.13",
@@ -32,10 +32,10 @@
       "byteLength": 4510813
     },
     "pdf-splitter": {
-      "version": "2026.11.13.2",
-      "contentHash": "f5536e3b5446",
-      "fileCount": 9,
-      "byteLength": 3572053
+      "version": "2026.12.25.2",
+      "contentHash": "8ab24714e2a3",
+      "fileCount": 10,
+      "byteLength": 3579582
     },
     "hkdse-question-split": {
       "version": "2026.12.23.5",

@@ -1605,13 +1605,14 @@
     {
       "id": "image-upscaler",
       "title": "圖片像素提升工具",
-      "version": "2026.11.13",
+      "version": "2026.12.25.2",
       "entry": "tools/image-upscaler/index.html",
       "entries": [
         "tools/image-upscaler/index.html"
       ],
       "files": [
-        "tools/image-upscaler/index.html"
+        "tools/image-upscaler/index.html",
+        "tools/shared/local-tools.css"
       ],
       "transforms": {
         "injectOfflineHead": true
@@ -1627,13 +1628,14 @@
     {
       "id": "photo-merge",
       "title": "相機圖片合併工具",
-      "version": "2026.12.25.1",
+      "version": "2026.12.25.3",
       "entry": "tools/photo-merge/index.html",
       "entries": [
         "tools/photo-merge/index.html"
       ],
       "files": [
-        "tools/photo-merge/index.html"
+        "tools/photo-merge/index.html",
+        "tools/shared/local-tools.css"
       ],
       "transforms": {
         "injectOfflineHead": true
@@ -1649,7 +1651,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.25.1",
+      "version": "2026.12.25.3",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -1709,7 +1711,8 @@
         "tools/conduct-grade-average/index.html",
         "tools/zip-batch-extract/index.html",
         "tools/zip-batch-extract/app.js",
-        "tools/zip-batch-extract/README.md"
+        "tools/zip-batch-extract/README.md",
+        "tools/shared/local-tools.css"
       ],
       "transforms": {
         "injectOfflineHead": true
@@ -2363,7 +2366,7 @@
     {
       "id": "pdf-splitter",
       "title": "PDF 分割及處理工具",
-      "version": "2026.11.13.2",
+      "version": "2026.12.25.2",
       "entry": "tools/pdf-splitter/index.html",
       "entries": [
         "tools/pdf-splitter/index.html"
@@ -2377,7 +2380,8 @@
         "tools/_vendor/pdf-lib-1.17.1/pdf-lib.min.js",
         "tools/_vendor/pdf-lib-1.17.1/LICENSE.md",
         "tools/_vendor/jszip-3.10.1/jszip.min.js",
-        "tools/_vendor/jszip-3.10.1/LICENSE.markdown"
+        "tools/_vendor/jszip-3.10.1/LICENSE.markdown",
+        "tools/shared/local-tools.css"
       ],
       "transforms": {
         "injectOfflineHead": true

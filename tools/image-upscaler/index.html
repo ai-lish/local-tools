@@ -4,405 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片像素提升工具 — Image Upscaler</title>
+<link rel="stylesheet" href="../shared/local-tools.css">
 <style>
-  :root {
-    --bg: #0f1115;
-    --panel: #1a1d23;
-    --panel-2: #232830;
-    --border: #2d333c;
-    --text: #e6e8eb;
-    --text-dim: #8b95a3;
-    --accent: #4f9eff;
-    --accent-hover: #6db0ff;
-    --success: #4ade80;
-    --warning: #fbbf24;
-    --danger: #ef4444;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.5;
-  }
-
-  .header {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .header h1 {
-    font-size: 18px;
-    font-weight: 600;
-  }
-  .header .badge {
-    font-size: 11px;
-    background: var(--panel-2);
-    color: var(--text-dim);
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-weight: 500;
-  }
-  .home-link {
-    margin-left: auto;
-    padding: 6px 10px;
-    color: var(--text);
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 12px;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .home-link:hover, .home-link:focus-visible { color: var(--accent); border-color: var(--accent); outline: 3px solid rgba(79,158,255,.2); outline-offset: 2px; }
-
-  .container {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 20px;
-    padding: 20px;
-    max-width: 1600px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 900px) {
-    .container { grid-template-columns: 1fr; }
-  }
-
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px;
-  }
-  .panel h2 {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 14px;
-  }
-
-  .upload-zone {
-    border: 2px dashed var(--border);
-    border-radius: 8px;
-    padding: 36px 16px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: var(--bg);
-  }
-  .upload-zone:hover, .upload-zone.dragover {
-    border-color: var(--accent);
-    background: rgba(79, 158, 255, 0.05);
-  }
-  .upload-zone .icon {
-    font-size: 36px;
-    margin-bottom: 8px;
-    opacity: 0.7;
-  }
-  .upload-zone .label {
-    font-size: 14px;
-    color: var(--text);
-    margin-bottom: 4px;
-  }
-  .upload-zone .sublabel {
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  .upload-zone input { display: none; }
-  .upload-actions {
-    margin-top: 16px;
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-  }
-  .upload-actions .btn {
-    width: auto;
-    padding: 8px 18px;
-    font-size: 13px;
-  }
-  .paste-hint {
-    margin-top: 12px;
-    font-size: 11px;
-    color: var(--text-dim);
-  }
-  .paste-hint kbd {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    padding: 1px 6px;
-    font-family: monospace;
-    font-size: 10px;
-  }
-  .file-info {
-    margin-top: 10px;
-    padding: 8px 12px;
-    background: var(--panel-2);
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    font-size: 12px;
-    color: var(--accent);
-    font-family: monospace;
-    word-break: break-all;
-  }
-  .file-info.error {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: var(--danger);
-    color: var(--danger);
-  }
-
-  .setting {
-    margin-bottom: 16px;
-  }
-  .setting label {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 6px;
-    color: var(--text);
-  }
-  .setting .hint {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
-  .setting input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent);
-  }
-  .setting input[type="number"] {
-    width: 100%;
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 7px 10px;
-    font-size: 13px;
-  }
-  .setting select {
-    width: 100%;
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 13px;
-  }
-  .row {
-    display: flex;
-    gap: 8px;
-  }
-  .row > * { flex: 1; }
-
-  .btn {
-    width: 100%;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn:hover:not(:disabled) { background: var(--accent-hover); }
-  .btn:disabled {
-    background: var(--panel-2);
-    color: var(--text-dim);
-    cursor: not-allowed;
-  }
-  .btn-secondary {
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-  .btn-secondary:hover:not(:disabled) { background: var(--border); }
-  .btn-secondary.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-
-  .preset-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .preset-row .btn {
-    flex: 0 0 auto;
-    font-size: 12px;
-    padding: 7px 11px;
-  }
-
-  .preview {
-    min-height: 500px;
-    display: flex;
-    flex-direction: column;
-  }
-  .preview-empty {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-dim);
-    font-size: 14px;
-  }
-
-  .preview-controls {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
-  }
-  .tab-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .tab-btn.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-  .info-chip {
-    font-size: 11px;
-    background: var(--panel-2);
-    color: var(--text-dim);
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-family: monospace;
-  }
-  .info-chip.success { color: var(--success); }
-
-  .canvas-wrap {
-    flex: 1;
-    position: relative;
-    background:
-      linear-gradient(45deg, #1a1d23 25%, transparent 25%),
-      linear-gradient(-45deg, #1a1d23 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #1a1d23 75%),
-      linear-gradient(-45deg, transparent 75%, #1a1d23 75%);
-    background-size: 20px 20px;
-    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-    background-color: #14171c;
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 400px;
-  }
-  .canvas-wrap canvas {
-    max-width: 100%;
-    max-height: 70vh;
-    image-rendering: -webkit-optimize-contrast;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-  }
-
-  .compare-wrap {
-    position: relative;
-    width: 100%;
-    height: 70vh;
-    overflow: hidden;
-    border-radius: 8px;
-  }
-  .compare-wrap canvas {
-    position: absolute;
-    top: 0; left: 0;
-    max-width: none;
-    max-height: none;
-    image-rendering: -webkit-optimize-contrast;
-  }
-  .compare-slider {
-    position: absolute;
-    top: 0; bottom: 0;
-    width: 3px;
-    background: var(--accent);
-    cursor: ew-resize;
-    z-index: 10;
-  }
-  .compare-slider::after {
-    content: '⇄';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: var(--accent);
-    color: white;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-  }
-
-  .progress {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: var(--accent);
-    z-index: 1000;
-    transition: width 0.2s;
-  }
-  .progress.hidden { display: none; }
-
-  .actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .stats {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 8px;
-    font-family: monospace;
-  }
-
-  /* ====== MAIN TABS (top-level view switcher) ====== */
-  .main-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 0 24px;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
-  }
-  .main-tab {
-    background: transparent;
-    border: none;
-    color: var(--text-dim);
-    padding: 12px 20px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: all 0.15s;
-    margin-bottom: -1px;
-  }
-  .main-tab:hover { color: var(--text); }
-  .main-tab.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-
+.lt-tool .container { max-width: 1440px; }
+.lt-tool .lt-main-tabs { padding: 0 24px; border-bottom: 1px solid var(--lt-line); background: #fff; }
+.lt-tool #view-tool .panel { margin: 0; }
+.lt-tool .upload-zone { padding: 16px; }
+.lt-tool .upload-zone .icon { font-size: 22px; margin-bottom: 4px; }
+.lt-tool .upload-zone .label { font-size: 14px; color: var(--lt-ink); margin-bottom: 4px; }
+.lt-tool .upload-zone .sublabel { font-size: 12px; color: var(--lt-muted); }
+.lt-tool .upload-actions { margin-top: 10px; display: flex; justify-content: center; }
+.lt-tool .upload-actions .btn { width: auto; }
+.lt-tool .paste-hint { margin-top: 8px; font-size: 12px; color: var(--lt-muted); }
+.lt-tool .paste-hint kbd { padding: 1px 5px; border: 1px solid var(--lt-line); border-radius: 4px; background: #f3f6f8; }
+.lt-tool .file-info { margin-top: 10px; padding: 9px 12px; border: 1px solid var(--lt-line); border-radius: 9px; background: #f8fafb; color: var(--lt-ink); overflow-wrap: anywhere; }
+.lt-tool .setting { margin-bottom: 12px; }
+.lt-tool .setting .hint { margin-top: 5px; color: var(--lt-muted); font-size: 12px; }
+.lt-tool .setting .row { display: flex; gap: 8px; }
+.lt-tool .setting input[type=range] { width: 100%; accent-color: var(--lt-link); }
+.lt-tool .preset-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.lt-tool .preset-row .btn { width: auto; min-height: 44px; }
+.lt-tool details.lt-enhancements { padding: 12px; border: 1px solid var(--lt-line); border-radius: 10px; background: #fff; }
+.lt-tool .lt-enhancement-summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
+.lt-tool #enhancementStatus { color: var(--lt-muted); font-size: 12px; font-weight: 500; }
+.lt-tool .preview { min-height: 420px; display: flex; flex-direction: column; }
+.lt-tool .preview-controls { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--lt-line); }
+.lt-tool .tab-btn { font-size: 13px; }
+.lt-tool .info-chip { padding: 4px 8px; border-radius: 8px; background: #f3f6f8; color: var(--lt-muted); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.lt-tool .info-chip.success { color: var(--lt-success); }
+.lt-tool .canvas-wrap { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; min-width: 0; min-height: 320px; overflow: hidden; border-radius: 10px; background: #edf2f5; }
+.lt-tool .canvas-wrap canvas { max-width: 100%; max-height: 68vh; image-rendering: -webkit-optimize-contrast; }
+.lt-tool .compare-wrap { position: relative; width: 100%; height: 68vh; overflow: hidden; border-radius: 10px; }
+.lt-tool .compare-wrap canvas { position: absolute; top: 0; left: 0; max-width: none; max-height: none; image-rendering: -webkit-optimize-contrast; }
+.lt-tool .compare-slider { position: absolute; top: 0; bottom: 0; z-index: 10; width: 3px; background: var(--lt-link); cursor: ew-resize; }
+.lt-tool .compare-slider::after { content: '⇄'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; background: var(--lt-link); }
+.lt-tool .preview-empty { min-height: 300px; }
+.lt-tool .progress { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 3px; margin-top: 0; background: var(--lt-link); }
+.lt-tool .progress.hidden { display: none; }
+.lt-tool .stats { color: var(--lt-muted); font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.lt-tool .lt-action-buttons #actions { order: 0; }
+.lt-tool .lt-action-buttons #processBtn { order: 1; }
+.lt-tool #actions[style*="flex"] #downloadBtn { background: var(--lt-link); color: #fff; border-color: var(--lt-link); }
+.lt-tool #actions[style*="flex"] #downloadJpgBtn { background: #fff; color: var(--lt-navy); border-color: var(--lt-line); }
+.lt-tool #actions[style*="flex"] + #processBtn { background: #fff; color: var(--lt-navy); border-color: var(--lt-line); }
+.lt-tool #errorLog { display: none; position: fixed; right: 12px; bottom: 12px; z-index: 80; max-width: min(400px, calc(100vw - 24px)); padding: 10px 14px; border: 1px solid #d69b95; border-radius: 10px; background: #fff4f2; color: var(--lt-danger); }
+.lt-tool #errorLog[style*="display: block"] { display: block; }
+@media (max-width: 760px) {
+  .lt-tool .preview { min-height: 300px; }
+  .lt-tool .canvas-wrap { min-height: 240px; }
+  .lt-tool .preview-controls { gap: 6px; }
+}
   /* ====== PRINCIPLES VIEW ====== */
   .principles-container {
     max-width: 1200px;
@@ -426,6 +77,7 @@
   .principle-module.full-width { grid-template-columns: 1fr; }
   .principle-text { display: flex; flex-direction: column; gap: 12px; }
   .principle-text h3 {
+    margin: 0;
     font-size: 18px;
     color: var(--text);
     display: flex;
@@ -441,7 +93,7 @@
     font-size: 13px; font-weight: 600;
     flex-shrink: 0;
   }
-  .principle-text p { color: var(--text); font-size: 14px; line-height: 1.7; }
+  .principle-text p { margin: 0; color: var(--text); font-size: 14px; line-height: 1.7; }
   .principle-text .analogy {
     background: var(--bg);
     border-left: 3px solid var(--accent);
@@ -595,70 +247,70 @@
     .principle-module { grid-template-columns: 1fr; }
     .algo-grid { grid-template-columns: repeat(2, 1fr); }
   }
+
 </style>
 </head>
-<body>
+<body class="lt-tool">
 <div class="progress hidden" id="progress"></div>
 
-<div id="errorLog" style="position:fixed;bottom:12px;right:12px;max-width:400px;background:var(--danger);color:white;padding:10px 14px;border-radius:6px;font-size:12px;z-index:9999;display:none;font-family:monospace"></div>
+<div id="errorLog"></div>
 
 <script>
 // Catch and display any runtime errors for debugging
 window.addEventListener('error', e => {
   const el = document.getElementById('errorLog');
-  if (el) { el.style.display = 'block'; el.textContent = '⚠ ' + e.message + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); }
+  if (el) { el.style.display = 'block'; el.textContent = '錯誤：' + e.message + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); }
   console.error('Runtime error:', e.error);
 });
 </script>
 
-<div class="header">
-  <h1>🖼 圖片像素提升工具</h1>
-  <span class="badge">純前端 · 離線可用</span>
-  <a class="home-link" href="../../index.html">← 回到首頁</a>
-</div>
+<header class="lt-topbar">
+  <a class="lt-home-link" href="../../index.html">← 全部工具</a>
+  <h1>圖片放大</h1>
+  <div class="lt-privacy">檔案在本機處理</div>
+</header>
 
-<nav class="main-tabs">
-  <button class="main-tab active" data-view="tool">🔧 工具</button>
-  <button class="main-tab" data-view="principles">📖 原理</button>
+<nav class="main-tabs lt-main-tabs" aria-label="頁面">
+  <button class="main-tab active" data-view="tool" type="button" aria-pressed="true">工具</button>
+  <button class="main-tab" data-view="principles" type="button" aria-pressed="false">原理</button>
 </nav>
 
 <div id="view-tool">
-<div class="container">
+<div class="container lt-layout">
   <!-- LEFT PANEL: CONTROLS -->
-  <div>
-    <div class="panel" style="margin-bottom: 16px;">
-      <h2>1️⃣ 上傳圖片</h2>
+  <div class="lt-settings">
+    <div class="panel">
+      <h2>檔案</h2>
       <div class="upload-zone" id="dropzone">
-        <div class="icon">📁</div>
-        <div class="label">拖拽圖片到呢度</div>
-        <div class="sublabel">或者用以下方式</div>
+        <div class="icon" aria-hidden="true"></div>
+        <div class="label">把圖片拖到這裏</div>
         <div class="upload-actions">
-          <button type="button" id="uploadBtn" class="btn">📂 選擇檔案</button>
+          <button type="button" id="uploadBtn" class="btn">選擇圖片</button>
         </div>
-        <div class="paste-hint">💡 或者 <kbd>Ctrl</kbd> + <kbd>V</kbd> 直接貼上剪貼簿嘅圖</div>
-        <div class="paste-hint" style="margin-top:6px">💡 手機：撳「選擇檔案」後可影相或從相簿挑選</div>
+        <div class="paste-hint">亦可按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上圖片</div>
+        <div class="paste-hint" style="margin-top:6px">手機可拍照或從相簿選取。HEIC 請先轉為 JPG。</div>
       </div>
       <div id="fileInfo" class="file-info" style="display:none"></div>
-      <input type="file" id="fileInput" accept="image/*,image/heic,image/heif" style="display:none">
+      <input type="file" id="fileInput" aria-label="選擇圖片檔案" accept="image/*,image/heic,image/heif" style="display:none">
     </div>
 
-    <div class="panel" style="margin-bottom: 16px;">
-      <h2>2️⃣ 放大設定</h2>
+    <div class="panel">
+      <h2>放大設定</h2>
 
       <div class="setting">
         <label>放大比例</label>
-        <div class="row">
-          <button class="btn btn-secondary" data-scale="2">2×</button>
-          <button class="btn btn-secondary" data-scale="3">3×</button>
-          <button class="btn btn-secondary" data-scale="4">4×</button>
-          <button class="btn btn-secondary" data-scale="custom">自訂</button>
+        <div class="row" role="group" aria-label="放大比例">
+          <button class="btn btn-secondary" data-scale="2" type="button">2×</button>
+          <button class="btn btn-secondary" data-scale="3" type="button">3×</button>
+          <button class="btn btn-secondary" data-scale="4" type="button">4×</button>
+          <button class="btn btn-secondary" data-scale="custom" type="button">自訂</button>
         </div>
-        <input type="range" id="customScale" min="1.1" max="8" step="0.1" value="2" style="margin-top:8px;display:none">
+        <input type="range" id="customScale" aria-label="自訂放大比例" min="1.1" max="8" step="0.1" value="2" style="margin-top:8px;display:none">
         <div class="hint" id="scaleHint">2 倍放大</div>
       </div>
 
       <div class="setting">
-        <label>重採樣演算法</label>
+        <label for="algorithm">重採樣演算法</label>
         <select id="algorithm">
           <option value="lanczos3" selected>Lanczos3 — 最清晰（推薦）</option>
           <option value="lanczos2">Lanczos2 — 平衡</option>
@@ -669,103 +321,108 @@ window.addEventListener('error', e => {
       </div>
     </div>
 
-    <div class="panel" style="margin-bottom: 16px;">
-      <h2>📐 輸出尺寸</h2>
+    <div class="panel">
+      <h2>輸出尺寸</h2>
 
       <div class="setting">
-        <label>模式</label>
+        <label for="sizeMode">模式</label>
         <select id="sizeMode">
           <option value="factor">倍數放大（X 倍）</option>
           <option value="minimum" selected>最小保證（強制 ≥ 設定值）</option>
-          <option value="exact">精確尺寸（最終輸出 = 設定值）</option>
+          <option value="exact">精確尺寸（按比例，不少於設定值）</option>
         </select>
       </div>
 
       <div class="setting" id="minSizeGroup">
-        <label>最小尺寸 (px)</label>
+        <label>最小尺寸（px）</label>
         <div class="row">
           <div>
-            <input type="number" id="targetW" value="1200" min="1" step="50" placeholder="寬">
+          <input type="number" id="targetW" aria-label="最小輸出寬度（像素）" value="1200" min="1" step="50" placeholder="寬">
           </div>
           <div>
-            <input type="number" id="targetH" value="1600" min="1" step="50" placeholder="高">
+          <input type="number" id="targetH" aria-label="最小輸出高度（像素）" value="1600" min="1" step="50" placeholder="高">
           </div>
         </div>
-        <div class="hint">細過會自動再放大；大過就用你嘅倍數</div>
+        <div class="hint">細於設定值會自動再放大。</div>
       </div>
 
       <div class="setting" id="exactSizeGroup" style="display:none">
-        <label>精確尺寸 (px)</label>
+        <label>精確尺寸（px）</label>
         <div class="row">
           <div>
-            <input type="number" id="exactW" value="1200" min="1" step="50" placeholder="寬">
+          <input type="number" id="exactW" aria-label="精確輸出寬度（像素）" value="1200" min="1" step="50" placeholder="寬">
           </div>
           <div>
-            <input type="number" id="exactH" value="1600" min="1" step="50" placeholder="高">
+          <input type="number" id="exactH" aria-label="精確輸出高度（像素）" value="1600" min="1" step="50" placeholder="高">
           </div>
         </div>
-        <div class="hint">最終輸出會係呢個 size（自動調整）</div>
+        <div class="hint">按原圖比例縮放，闊和高都不少於設定值。</div>
       </div>
 
       <div class="setting" style="margin-bottom:0">
         <label>快速預設</label>
         <div class="preset-row">
-          <button class="btn btn-secondary preset-btn active" data-w="1200" data-h="1600" data-mode="minimum" type="button">⭐ 1200×1600</button>
+          <button class="btn btn-secondary preset-btn active" data-w="1200" data-h="1600" data-mode="minimum" type="button">1200×1600</button>
           <button class="btn btn-secondary preset-btn" data-w="1920" data-h="1080" data-mode="minimum" type="button">1920×1080</button>
           <button class="btn btn-secondary preset-btn" data-w="2480" data-h="3508" data-mode="minimum" type="button">A4 300DPI</button>
           <button class="btn btn-secondary preset-btn" data-w="1024" data-h="768" data-mode="minimum" type="button">1024×768</button>
           <button class="btn btn-secondary preset-btn" data-w="800" data-h="600" data-mode="minimum" type="button">800×600</button>
         </div>
-        <div class="hint" style="margin-top:8px">撳 preset 自動填入，可以再手動改</div>
+        <div class="hint" style="margin-top:8px">選擇預設後仍可手動修改。</div>
       </div>
     </div>
 
-    <div class="panel" style="margin-bottom: 16px;">
-      <h2>3️⃣ 增強效果</h2>
+    <section class="panel">
+      <details class="lt-enhancements">
+      <summary class="lt-enhancement-summary">增強效果 <span id="enhancementStatus">未調整</span></summary>
 
       <div class="setting">
-        <label>銳化強度: <span id="sharpenVal">0</span></label>
+        <label for="sharpen">銳化強度：<span id="sharpenVal">0</span></label>
         <input type="range" id="sharpen" min="0" max="200" step="5" value="0">
         <div class="hint">適合文字、線條、教材</div>
       </div>
 
       <div class="setting">
-        <label>降噪: <span id="denoiseVal">0</span></label>
+        <label for="denoise">降噪：<span id="denoiseVal">0</span></label>
         <input type="range" id="denoise" min="0" max="100" step="5" value="0">
         <div class="hint">減少 JPEG 壓縮失真</div>
       </div>
 
       <div class="setting">
-        <label>對比度: <span id="contrastVal">100</span>%</label>
+        <label for="contrast">對比度：<span id="contrastVal">100</span>%</label>
         <input type="range" id="contrast" min="50" max="200" step="5" value="100">
       </div>
 
       <div class="setting">
-        <label>亮度: <span id="brightnessVal">0</span></label>
+        <label for="brightness">亮度：<span id="brightnessVal">0</span></label>
         <input type="range" id="brightness" min="-50" max="50" step="2" value="0">
       </div>
-    </div>
+      </details>
+    </section>
 
-    <button class="btn" id="processBtn" disabled>⚡ 開始處理</button>
-    <div class="stats" id="stats"></div>
   </div>
 
   <!-- RIGHT PANEL: PREVIEW -->
   <div class="panel preview">
     <div class="preview-controls">
-      <button class="tab-btn active" data-view="result">處理結果</button>
-      <button class="tab-btn" data-view="compare">對比預覽</button>
-      <button class="tab-btn" data-view="original">原圖</button>
-      <div style="flex:1"></div>
-      <span class="info-chip" id="dimChip">未上傳</span>
+      <button class="tab-btn active" data-view="result" type="button" aria-pressed="true">處理結果</button>
+      <button class="tab-btn" data-view="compare" type="button" aria-pressed="false">對比預覽</button>
+      <button class="tab-btn" data-view="original" type="button" aria-pressed="false">原圖</button>
+
     </div>
     <div class="canvas-wrap" id="canvasWrap">
-      <div class="preview-empty">⬅ 請先上傳圖片</div>
+      <div class="preview-empty">選擇圖片後會在此顯示預覽</div>
     </div>
+  </div>
+</div>
+<div class="lt-actionbar">
+  <div class="lt-action-info"><span class="info-chip" id="dimChip">未上傳</span><div class="stats" id="stats"></div></div>
+  <div class="lt-action-buttons">
     <div class="actions" id="actions" style="display:none">
-      <button class="btn" id="downloadBtn">💾 下載 PNG</button>
-      <button class="btn btn-secondary" id="downloadJpgBtn">下載 JPG</button>
+      <button class="btn" id="downloadBtn" type="button">下載 PNG</button>
+      <button class="btn btn-secondary" id="downloadJpgBtn" type="button">下載 JPG</button>
     </div>
+    <button class="btn" id="processBtn" type="button" disabled>開始處理</button>
   </div>
 </div>
 </div><!-- /#view-tool -->
@@ -774,7 +431,7 @@ window.addEventListener('error', e => {
   <div class="principles-container">
 
     <div class="principles-intro">
-      <h2>🖼 圖片點樣變大？</h2>
+      <h2>圖片點樣變大？</h2>
       <p>由零開始了解呢個工具背後嘅原理。我哋會由「圖片 = 像素」講到 5 種放大算法，每個概念都附即時互動 demo — 你可以試下㩒㩒掣、拉下 slider，親身感受下。</p>
     </div>
 
@@ -784,8 +441,8 @@ window.addEventListener('error', e => {
         <h3><span class="num">1</span>圖片 = 馬賽克牆</h3>
         <p>你見到嘅任何數碼圖片，無論係相、icon、定 emoji，內部其實都係一個「方格陣」：一個格 × 一個格 × 一個格⋯⋯排到完。</p>
         <p>每一個格仔叫做<strong>「像素」(pixel)</strong>。你望住一張 1000 像素闊嘅相，代表佢由 1000 個格仔橫向排成。</p>
-        <div class="analogy">📌 類比：想像你用 1000 粒相同大細嘅方塊磁磚砌一幅馬賽克牆，每粒磁磚得一種純色 — 砌出嚟就係一張圖。</div>
-        <p>👉 移個滑鼠入右邊嘅格仔試下：</p>
+        <div class="analogy">類比：想像你用 1000 粒相同大細嘅方塊磁磚砌一幅馬賽克牆，每粒磁磚得一種純色 — 砌出嚟就係一張圖。</div>
+        <p>移個滑鼠入右邊嘅格仔試下：</p>
       </div>
       <div class="principle-demo">
         <canvas id="demo-pixel-grid" width="240" height="240"></canvas>
@@ -797,18 +454,18 @@ window.addEventListener('error', e => {
     <div class="principle-module" id="m2">
       <div class="principle-text">
         <h3><span class="num">2</span>像素 = 三個數字</h3>
-        <p>每個像素入面，淨係得三個 0 到 255 嘅數字 — <strong style="color:#ff6b6b">紅 (R)</strong>、<strong style="color:#4ade80">綠 (G)</strong>、<strong style="color:#4f9eff">藍 (B)</strong>。電腦就係用呢三個色嘅混合，去模擬出所有顏色。</p>
+        <p>每個像素入面，淨係得三個 0 到 255 嘅數字 — <strong style="color:#b42318">紅 (R)</strong>、<strong style="color:#067647">綠 (G)</strong>、<strong style="color:#175cd3">藍 (B)</strong>。電腦就係用呢三個色嘅混合，去模擬出所有顏色。</p>
         <p>例如：<code style="background:var(--panel-2);padding:1px 5px;border-radius:3px">R=255, G=125, B=49</code> 就係橙色。</p>
-        <div class="analogy">📌 類比：紅綠藍光係三支水彩筆，每支筆可以用 0 (一滴都唔落) 到 255 (落滿) 嘅份量。三支筆一齊落水 = 一個顏色。</div>
-        <p>👉 拉下面三條 slider：</p>
+        <div class="analogy">類比：紅綠藍光係三支水彩筆，每支筆可以用 0 (一滴都唔落) 到 255 (落滿) 嘅份量。三支筆一齊落水 = 一個顏色。</div>
+        <p>拉下面三條 slider：</p>
       </div>
       <div class="principle-demo">
         <canvas id="demo-rgb" width="120" height="120" style="border:1px solid var(--border)"></canvas>
         <div style="font-family:monospace; font-size:12px; color:var(--text-dim)" id="demo-rgb-text">rgb(255, 125, 49)</div>
         <div class="principle-rgb-slider">
-          <div class="row"><label style="color:#ff6b6b">R</label><input type="range" id="demo-rgb-r" min="0" max="255" value="255"><span class="val" id="demo-rgb-r-v">255</span></div>
-          <div class="row"><label style="color:#4ade80">G</label><input type="range" id="demo-rgb-g" min="0" max="255" value="125"><span class="val" id="demo-rgb-g-v">125</span></div>
-          <div class="row"><label style="color:#4f9eff">B</label><input type="range" id="demo-rgb-b" min="0" max="255" value="49"><span class="val" id="demo-rgb-b-v">49</span></div>
+          <div class="row"><label for="demo-rgb-r" style="color:#b42318">紅色（R）</label><input type="range" id="demo-rgb-r" min="0" max="255" value="255"><span class="val" id="demo-rgb-r-v">255</span></div>
+          <div class="row"><label for="demo-rgb-g" style="color:#067647">綠色（G）</label><input type="range" id="demo-rgb-g" min="0" max="255" value="125"><span class="val" id="demo-rgb-g-v">125</span></div>
+          <div class="row"><label for="demo-rgb-b" style="color:#175cd3">藍色（B）</label><input type="range" id="demo-rgb-b" min="0" max="255" value="49"><span class="val" id="demo-rgb-b-v">49</span></div>
         </div>
       </div>
     </div>
@@ -820,7 +477,7 @@ window.addEventListener('error', e => {
         <p>如果一張相係 100 × 100 像素，你想變成 400 × 400，電腦要點做？</p>
         <p>佢<strong>冇辦法</strong>自己「畫」出新嘅細節 — 因為原本嘅資訊就係 100 × 100 嗰 10,000 格。</p>
         <p>所以佢要<strong>用原本嗰 10,000 格嘅顏色，數學推算出 160,000 格嘅顏色</strong>。呢個過程叫做「重採樣」(resampling)。</p>
-        <div class="analogy">📌 類比：你有一幅 10×10 嘅小畫，要將佢印到一張 40×40 嘅大紙度。你要喺原本 100 格以外嘅 1,500 格空白位置「猜」應該填咩色 — 但你只有原本 100 格嘅資料。</div>
+        <div class="analogy">類比：你有一幅 10×10 嘅小畫，要將佢印到一張 40×40 嘅大紙度。你要喺原本 100 格以外嘅 1,500 格空白位置「猜」應該填咩色 — 但你只有原本 100 格嘅資料。</div>
       </div>
       <div class="principle-demo">
         <canvas id="demo-zoom-problem" width="320" height="200"></canvas>
@@ -833,8 +490,8 @@ window.addEventListener('error', e => {
       <div class="principle-text">
         <h3><span class="num">4</span>5 種「填色方法」並排比較</h3>
         <p>推算顏色有好多方法，由簡單到複雜，效果同速度都唔同。下面 5 格都係用同一張 16×16 細 icon 放大 8× 嘅結果 — 唯一分別係「推算法」。</p>
-        <div class="analogy">📌 類比：5 個畫師用同一幅小畫去「照比例放大」。有人逐格抄最近嘅顏色，有人睇晒周圍先平均，有人用數學公式計權重 — 結果自然唔同。</div>
-        <p>👉 撳下面三個問題，睇下邊種方法最啱你：</p>
+        <div class="analogy">類比：5 個畫師用同一幅小畫去「照比例放大」。有人逐格抄最近嘅顏色，有人睇晒周圍先平均，有人用數學公式計權重 — 結果自然唔同。</div>
+        <p>撳下面三個問題，睇下邊種方法最啱你：</p>
         <div class="demo-controls" id="demo-algo-controls">
           <button data-q="all" class="active">全部睇</button>
           <button data-q="smooth">邊度最平滑？</button>
@@ -859,7 +516,7 @@ window.addEventListener('error', e => {
           <li><strong>a = 2</strong> = 影響半徑 2 個格，睇 4×4 = 16 格</li>
           <li><strong>a = 3</strong> = 影響半徑 3 個格，睇 6×6 = 36 格</li>
         </ul>
-        <div class="analogy">📌 類比：a 越大 = 越「民主」，問多啲鄰居意見先決定新色。a 細 = 較「獨斷」，淨係聽附近幾格就決定。</div>
+        <div class="analogy">類比：a 越大 = 越「民主」，問多啲鄰居意見先決定新色。a 細 = 較「獨斷」，淨係聽附近幾格就決定。</div>
       </div>
       <div class="principle-demo">
         <canvas id="demo-sinc" width="320" height="200"></canvas>
@@ -882,8 +539,8 @@ window.addEventListener('error', e => {
           <li><strong>Contrast 對比度</strong>：每個像素 = <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">pixel × c + 128 × (1-c) + brightness × 2.55</code></li>
           <li><strong>Sharpen 銳化</strong>：3×3 kernel <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">[0,-1,0,-1,5,-1,0,-1,0]</code> 加權 — 突出邊緣</li>
         </ul>
-        <div class="analogy">📌 類比：沖完相之後再去 Photoshop 執：推一推「減少雜訊」滑桿、推一推「對比」滑桿、再「銳化」少少。</div>
-        <p>👉 撳下面三個效果，左右拉 slider 對比：</p>
+        <div class="analogy">類比：沖完相之後再去 Photoshop 執：推一推「減少雜訊」滑桿、推一推「對比」滑桿、再「銳化」少少。</div>
+        <p>撳下面三個效果，左右拉 slider 對比：</p>
       </div>
       <div class="principle-demo" style="flex-direction:row; flex-wrap:wrap; gap:24px; justify-content:space-around; min-height:auto">
         <div style="text-align:center">
@@ -915,12 +572,12 @@ window.addEventListener('error', e => {
               <tr><th></th><th>本工具 (Lanczos)</th><th>AI 放大 (Real-ESRGAN)</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>速度</strong></td><td class="this-tool">⚡ 即時 (CPU 都得)</td><td>🐢 慢 (通常要 GPU)</td></tr>
-              <tr><td><strong>私隱</strong></td><td class="this-tool">🛡 完全本地，零上傳</td><td>☁ 多數要 upload 到 server</td></tr>
-              <tr><td><strong>成本</strong></td><td class="this-tool">💰 完全免費</td><td>💸 好多要訂閱</td></tr>
-              <tr><td><strong>細節生成</strong></td><td>❌ 唔會「無中生有」</td><td class="this-tool">✅ 可以生成新紋理</td></tr>
-              <tr><td><strong>可預測</strong></td><td class="this-tool">✅ 純數學，每次一樣</td><td>⚠ 偶有「幻覺」細節</td></tr>
-              <tr><td><strong>檔案大小</strong></td><td class="this-tool">📄 單一 HTML ~50KB</td><td>📦 連 model ~100MB+</td></tr>
+              <tr><td><strong>速度</strong></td><td class="this-tool">即時 (CPU 都得)</td><td>慢 (通常要 GPU)</td></tr>
+              <tr><td><strong>私隱</strong></td><td class="this-tool">完全本地，零上傳</td><td>多數要 upload 到 server</td></tr>
+              <tr><td><strong>成本</strong></td><td class="this-tool">完全免費</td><td>好多要訂閱</td></tr>
+              <tr><td><strong>細節生成</strong></td><td>唔會「無中生有」</td><td class="this-tool">可以生成新紋理</td></tr>
+              <tr><td><strong>可預測</strong></td><td class="this-tool">純數學，每次一樣</td><td>偶有「幻覺」細節</td></tr>
+              <tr><td><strong>檔案大小</strong></td><td class="this-tool">單一 HTML ~50KB</td><td>連 model ~100MB+</td></tr>
             </tbody>
           </table>
         </div>
@@ -953,10 +610,16 @@ function showFileInfo(msg, isError) {
   fileInfo.style.display = 'block';
   fileInfo.className = 'file-info' + (isError ? ' error' : '');
   fileInfo.textContent = msg;
+  dropzone.classList.toggle('lt-has-file', !isError);
+  uploadBtn.classList.toggle('btn-secondary', !isError);
+  uploadBtn.textContent = isError ? '選擇圖片' : '換檔案';
 }
 function hideFileInfo() {
   fileInfo.style.display = 'none';
   fileInfo.className = 'file-info';
+  dropzone.classList.remove('lt-has-file');
+  uploadBtn.classList.remove('btn-secondary');
+  uploadBtn.textContent = '選擇圖片';
 }
 
 // Reset input value before each click — iOS fix: picking same file twice doesn't fire change
@@ -1002,14 +665,14 @@ document.addEventListener('paste', e => {
 
 function loadFile(file) {
   console.log('loadFile:', file.name, file.type, file.size);
-  showFileInfo(`📄 ${file.name || '檔案'} · ${(file.size/1024).toFixed(1)} KB · ${file.type || 'unknown type'} · 載入中...`);
+  showFileInfo(`${file.name || '檔案'} · ${(file.size/1024).toFixed(1)} KB · ${file.type || 'unknown type'} · 載入中...`);
 
   // iOS sometimes returns empty type for HEIC — try extension fallback
   const looksLikeImage = file.type && file.type.startsWith('image/')
     || /\.(jpe?g|png|gif|webp|bmp|heic|heif|svg)$/i.test(file.name || '');
 
   if (!looksLikeImage) {
-    showFileInfo('❌ 唔係圖片檔案：' + (file.name || '未知'), true);
+    showFileInfo('不是圖片檔案：' + (file.name || '未知'), true);
     return;
   }
 
@@ -1018,7 +681,7 @@ function loadFile(file) {
   try {
     blobUrl = URL.createObjectURL(file);
   } catch (err) {
-    showFileInfo('❌ 載入失敗：' + err.message, true);
+    showFileInfo('載入失敗：' + err.message, true);
     return;
   }
 
@@ -1034,17 +697,17 @@ function loadFile(file) {
       document.getElementById('processBtn').disabled = false;
       document.getElementById('dimChip').textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
       document.getElementById('dimChip').classList.add('success');
-      showFileInfo(`✅ ${file.name || '圖片'} · ${img.naturalWidth}×${img.naturalHeight} · ${(file.size/1024).toFixed(1)} KB`);
+      showFileInfo(`已載入：${file.name || '圖片'} · ${img.naturalWidth}×${img.naturalHeight} · ${(file.size/1024).toFixed(1)} KB`);
       showOriginal();
     } catch (err) {
-      showFileInfo('❌ 處理失敗：' + err.message, true);
+      showFileInfo('處理失敗：' + err.message, true);
       console.error(err);
     } finally {
       URL.revokeObjectURL(blobUrl);
     }
   };
   img.onerror = () => {
-    showFileInfo('❌ 圖片解碼失敗：' + (file.name || '') + '（iOS HEIC 需先轉 JPG）', true);
+    showFileInfo('圖片解碼失敗：' + (file.name || '') + '（HEIC 請先轉為 JPG）', true);
     URL.revokeObjectURL(blobUrl);
   };
   img.src = blobUrl;
@@ -1053,8 +716,9 @@ function loadFile(file) {
 // ============ SCALE BUTTONS ============
 document.querySelectorAll('[data-scale]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-scale]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('[data-scale]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     const v = btn.dataset.scale;
     const slider = document.getElementById('customScale');
     if (v === 'custom') {
@@ -1069,13 +733,25 @@ document.querySelectorAll('[data-scale]').forEach(btn => {
 });
 // Default 2x active
 document.querySelector('[data-scale="2"]').classList.add('active');
+document.querySelector('[data-scale="2"]').setAttribute('aria-pressed', 'true');
+document.querySelectorAll('[data-scale]:not([data-scale="2"])').forEach(b => b.setAttribute('aria-pressed', 'false'));
+document.querySelectorAll('.preset-btn').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('active'))));
+updateEnhancementStatus();
 document.getElementById('customScale').addEventListener('input', e => {
   state.scale = parseFloat(e.target.value);
   document.getElementById('scaleHint').textContent = `${state.scale.toFixed(1)} 倍放大`;
 });
 
 // ============ SLIDERS ============
+function updateEnhancementStatus() {
+  const changed = document.getElementById('sharpen').value !== '0' ||
+    document.getElementById('denoise').value !== '0' ||
+    document.getElementById('contrast').value !== '100' ||
+    document.getElementById('brightness').value !== '0';
+  document.getElementById('enhancementStatus').textContent = changed ? '已調整' : '未調整';
+}
 ['sharpen', 'denoise', 'contrast', 'brightness'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateEnhancementStatus);
   document.getElementById(id).addEventListener('input', e => {
     const valSpan = document.getElementById(id + 'Val');
     if (id === 'contrast') valSpan.textContent = e.target.value;
@@ -1090,13 +766,14 @@ document.getElementById('sizeMode').addEventListener('change', e => {
   document.getElementById('minSizeGroup').style.display = mode === 'minimum' ? 'block' : 'none';
   document.getElementById('exactSizeGroup').style.display = mode === 'exact' ? 'block' : 'none';
   // Clear preset highlight when user changes mode manually
-  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.preset-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
 });
 
 document.querySelectorAll('.preset-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.preset-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     const w = parseInt(btn.dataset.w);
     const h = parseInt(btn.dataset.h);
     const mode = btn.dataset.mode;
@@ -1113,10 +790,11 @@ document.querySelectorAll('.preset-btn').forEach(btn => {
 });
 
 // ============ VIEW TABS ============
-document.querySelectorAll('[data-view]').forEach(btn => {
+document.querySelectorAll('.tab-btn[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn[data-view]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     state.view = btn.dataset.view;
     if (state.view === 'original') showOriginal();
     else if (state.view === 'result' && state.resultCanvas) showResult();
@@ -1146,7 +824,7 @@ document.getElementById('processBtn').addEventListener('click', async () => {
   if (!state.sourceImage) return;
   const btn = document.getElementById('processBtn');
   btn.disabled = true;
-  btn.textContent = '⏳ 處理中...';
+  btn.textContent = '處理中…';
   setProgress(10);
 
   const algo = document.getElementById('algorithm').value;
@@ -1192,13 +870,13 @@ document.getElementById('processBtn').addEventListener('click', async () => {
   setTimeout(() => setProgress(0), 300);
 
   btn.disabled = false;
-  btn.textContent = '⚡ 開始處理';
+  btn.textContent = '開始處理';
   document.getElementById('actions').style.display = 'flex';
   document.getElementById('dimChip').textContent = `${state.sourceCanvas.width}×${state.sourceCanvas.height} → ${final.width}×${final.height}`;
   document.getElementById('stats').textContent = `輸出 ${final.width}×${final.height}px`;
 
   // Auto switch to result view
-  document.querySelector('[data-view="result"]').click();
+  document.querySelector('.tab-btn[data-view="result"]').click();
 });
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -1469,7 +1147,7 @@ function saveBlob(blob, name) {
 document.querySelectorAll('.main-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     const target = btn.dataset.view;
-    document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.main-tab').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
     document.getElementById('view-tool').style.display = target === 'tool' ? '' : 'none';
     document.getElementById('view-principles').style.display = target === 'principles' ? '' : 'none';
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1631,7 +1309,7 @@ function initM4() {
     { id: 'bilinear', name: 'Bilinear', desc: '4 格平均' },
     { id: 'bicubic', name: 'Bicubic', desc: '16 格加權' },
     { id: 'lanczos2', name: 'Lanczos-2', desc: '4×4 範圍' },
-    { id: 'lanczos3', name: 'Lanczos-3', desc: '6×6 範圍 ⭐' },
+    { id: 'lanczos3', name: 'Lanczos-3', desc: '6×6 範圍' },
   ];
   const grid = document.getElementById('demo-algo-grid');
   grid.innerHTML = '';
