@@ -673,7 +673,7 @@ input[type="file"] { display: none; }
     }
 
     const totalW = cols * cellW + (cols + 1) * padding;
-    const totalH = rows * rowHeights.reduce((a, b) => a + b, 0) + (rows + 1) * padding;
+    const totalH = rowHeights.reduce((a, b) => a + b, 0) + (rows + 1) * padding;
 
     canvas.width = totalW;
     canvas.height = totalH;

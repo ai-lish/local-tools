@@ -1627,7 +1627,7 @@
     {
       "id": "photo-merge",
       "title": "相機圖片合併工具",
-      "version": "2026.11.13",
+      "version": "2026.12.25.1",
       "entry": "tools/photo-merge/index.html",
       "entries": [
         "tools/photo-merge/index.html"
@@ -1649,7 +1649,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.23.5",
+      "version": "2026.12.25.1",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",

@@ -8,16 +8,16 @@
       "byteLength": 65369
     },
     "photo-merge": {
-      "version": "2026.11.13",
-      "contentHash": "3cbae7beca69",
+      "version": "2026.12.25.1",
+      "contentHash": "8f988d07e362",
       "fileCount": 1,
-      "byteLength": 24162
+      "byteLength": 24155
     },
     "core-all": {
-      "version": "2026.12.23.5",
-      "contentHash": "ba7cfb226aaa",
+      "version": "2026.12.25.1",
+      "contentHash": "18c411390d69",
       "fileCount": 49,
-      "byteLength": 5153869
+      "byteLength": 5153862
     },
     "pdf-marking": {
       "version": "2026.11.27.13",
