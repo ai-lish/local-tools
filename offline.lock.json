@@ -14,10 +14,10 @@
       "byteLength": 33333
     },
     "core-all": {
-      "version": "2026.12.25.7",
-      "contentHash": "32627c571296",
+      "version": "2026.12.25.8",
+      "contentHash": "a4bcd906c602",
       "fileCount": 50,
-      "byteLength": 5158803
+      "byteLength": 5158032
     },
     "pdf-marking": {
       "version": "2026.11.27.13",
@@ -50,10 +50,10 @@
       "byteLength": 43783
     },
     "zip-batch-extract": {
-      "version": "2026.11.16.4",
-      "contentHash": "bc6bdb148c34",
-      "fileCount": 5,
-      "byteLength": 172995
+      "version": "2026.12.25.5",
+      "contentHash": "dc0fe6e10344",
+      "fileCount": 6,
+      "byteLength": 186456
     }
   }
 }

@@ -16,6 +16,7 @@
   var chooseButton = document.getElementById('choose-files');
   var queueElement = document.getElementById('queue');
   var queueCount = document.getElementById('queue-count');
+  var actionQueueCount = document.getElementById('action-queue-count');
   var totalSize = document.getElementById('total-size');
   var memoryWarning = document.getElementById('memory-warning');
   var processButton = document.getElementById('process-button');
@@ -35,6 +36,7 @@
 
   function setMessage(text, isError) {
     statusMessage.textContent = text || '';
+    statusMessage.hidden = !text;
     if (isError) statusMessage.setAttribute('data-error', 'true');
     else statusMessage.removeAttribute('data-error');
   }
@@ -54,9 +56,16 @@
   function updateSummary() {
     var bytes = queue.reduce(function (sum, item) { return sum + item.file.size; }, 0);
     totalSize.textContent = '總大小：' + formatBytes(bytes);
-    queueCount.textContent = queue.length ? queue.length + ' 個 ZIP' : '尚未加入檔案';
+    var countText = queue.length ? queue.length + ' 個 ZIP' : '尚未加入檔案';
+    queueCount.textContent = countText;
+    actionQueueCount.textContent = countText;
     memoryWarning.hidden = bytes <= oneGiB;
     processButton.disabled = busy || completed || queue.length === 0;
+    processButton.hidden = completed;
+    chooseButton.classList.toggle('btn-primary', queue.length === 0);
+    chooseButton.classList.toggle('btn-secondary', queue.length > 0);
+    dropZone.classList.toggle('lt-has-file', queue.length > 0);
+    chooseButton.textContent = queue.length ? '加檔案' : '選擇 ZIP 檔';
   }
 
   function renderQueue() {
@@ -115,7 +124,7 @@
     if (rejected.length) {
       setMessage('只接受 .zip 檔，已略過：' + rejected.join('、'), true);
     } else if (added) {
-      setMessage('已加入 ' + added + ' 個 ZIP。你可以再選取或拖入其他 ZIP。');
+      setMessage('已加入 ' + added + ' 個 ZIP，可繼續加入檔案。');
     }
   }
 
@@ -595,6 +604,7 @@
     fileInput.disabled = true;
     progressWrap.hidden = false;
     reportPanel.hidden = true;
+    document.getElementById('output-empty').hidden = true;
     downloadLink.hidden = true;
     setMessage('正在讀取 ZIP，請保持頁面開啟。');
     renderQueue();
@@ -631,12 +641,13 @@
       objectUrl = URL.createObjectURL(blob);
       downloadLink.href = objectUrl;
       downloadLink.download = makeDownloadName();
-      downloadLink.textContent = '下載合併 ZIP（' + formatBytes(blob.size) + '）';
+      downloadLink.textContent = '下載合併 ZIP';
       downloadLink.hidden = false;
-      setProgress(100, '完成。請下載合併 ZIP；處理報告亦已放入 ZIP 根目錄。');
-      setMessage('已完成 ' + results.length + ' 個來源 ZIP。請查看報告，再下載合併 ZIP。');
+      setProgress(100, '已完成 ' + results.length + ' 個來源 ZIP；處理報告已放入 ZIP 根目錄。');
+      setMessage('');
       completed = true;
     } catch (error) {
+      document.getElementById('output-empty').hidden = false;
       setMessage('建立合併 ZIP 時遇到問題：' + (error && error.message ? error.message : '未知錯誤'), true);
       setProgress(progressBar.value, '處理未能完成。');
     } finally {

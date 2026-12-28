@@ -1,161 +1,157 @@
-<!DOCTYPE html>
-<html lang="zh-HK">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CloudSAMS SLP PDF 分割工具</title>
-    <!-- 引入 Tailwind CSS 進行美化 -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 PDF.js 用於讀取 PDF 文字 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <!-- 引入 pdf-lib 用於分割與建立新的 PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <!-- 引入 JSZip 用於打包下載 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <!-- 引入 FileSaver 用於觸發下載 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
-        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        /* 自定義捲軸 */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
-        /* 隱藏 details 預設的箭頭 */
-        details > summary { list-style: none; }
-        details > summary::-webkit-details-marker { display: none; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudSAMS SLP PDF 分割工具</title>
+  <link rel="stylesheet" href="../shared/local-tools.css">
+  <style>
+    html { overflow-x: clip; }
+    .lt-tool .hidden { display: none !important; }
+    .lt-tool { overflow-x: hidden; }
+    .lt-tool .lt-workspace { min-width: 0; overflow-x: hidden; }
+    .lt-tool .slp-layout { align-items: start; }
+    .lt-tool .slp-file-zone { position: relative; min-height: 132px; }
+    .lt-tool .slp-file-zone input[type="file"] { display: block; position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; opacity: 0; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .lt-tool .slp-file-zone:focus-within { outline: 3px solid #256ba6; outline-offset: 2px; }
+    .lt-tool .slp-file-name { margin-top: 8px; color: var(--lt-muted); overflow-wrap: anywhere; }
+    .lt-tool .slp-file-zone.lt-has-file { min-height: 44px; height: 44px; padding: 0 12px; flex-direction: row; }
+    .lt-tool .slp-file-zone.lt-has-file .slp-file-hint { display: none; }
+    .lt-tool .slp-names { min-height: 108px; resize: vertical; }
+    .lt-tool .slp-details { margin-top: 2px; padding-top: 4px; padding-bottom: 4px; }
+    .lt-tool .slp-details summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; font-weight: 700; cursor: pointer; }
+    .lt-tool .slp-details summary::-webkit-details-marker { display: none; }
+    .lt-tool .slp-details summary::after { content: "▾"; color: var(--lt-link); font-size: 20px; line-height: 1; transition: transform .15s ease; }
+    .lt-tool .slp-details[open] summary::after { transform: rotate(180deg); }
+    .lt-tool .slp-details-content { border-top: 1px solid var(--lt-line); padding-top: 12px; }
+    .lt-tool .slp-details-content h3 { margin: 14px 0 5px; color: var(--lt-navy); font-size: 15px; }
+    .lt-tool .slp-details-content p, .lt-tool .slp-details-content ul, .lt-tool .slp-details-content ol { margin: 5px 0; padding-left: 20px; }
+    .lt-tool .slp-details-content li + li { margin-top: 5px; }
+    .lt-tool .slp-offline { margin-top: 14px; }
+    .lt-tool .slp-offline p { margin: 4px 0 10px; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .slp-offline-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 9px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; color: #fff; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 700; }
+    .lt-tool .slp-loader.slp-download-loader { width: 16px; height: 16px; border-color: #dce6ed; border-top-color: var(--lt-link); }
+    .lt-tool .slp-preview-card { min-height: 360px; }
+    .lt-tool .slp-preview-empty { min-height: 290px; }
+    .lt-tool .slp-review-head { margin-bottom: 12px; }
+    .lt-tool .slp-review-head h2 { margin-bottom: 4px; }
+    .lt-tool .slp-review-head p { margin: 0; color: var(--lt-muted); font-size: 13px; }
+    .lt-tool #reviewArea { min-width: 0; scroll-margin-top: 72px; }
+    .lt-tool .slp-table-wrap { position: relative; width: 100%; min-width: 0; max-width: 100%; max-height: 52vh; overflow: auto; border: 1px solid var(--lt-line); border-radius: 10px; }
+    .lt-tool .slp-table { width: 100%; min-width: 560px; border-collapse: collapse; background: #fff; font-size: 13px; }
+    .lt-tool .slp-table th, .lt-tool .slp-table td { padding: 8px; border-bottom: 1px solid var(--lt-line); text-align: left; }
+    .lt-tool .slp-table th { position: sticky; top: 0; z-index: 1; background: #edf3f7; color: var(--lt-navy); }
+    .lt-tool .slp-table td:first-child { width: 54px; text-align: center; }
+    .lt-tool .slp-table input { width: 100%; min-width: 76px; min-height: 44px; padding: 7px; border: 1px solid #aebdca; border-radius: 7px; color: var(--lt-ink); background: #fff; }
+    .lt-tool .slp-table .stu-name { min-width: 180px; }
+    .lt-tool .slp-field-label { display: block; margin: 0; }
+    .lt-tool .slp-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .lt-tool .slp-status-row { display: flex; align-items: center; gap: 8px; }
+    .lt-tool .status-text { margin: 0; color: var(--lt-ink); font-size: 13px; }
+    .lt-tool .status-text.is-success { color: var(--lt-success); }
+    .lt-tool .status-text.is-error { color: var(--lt-danger); }
+    .lt-tool .slp-progress { height: 6px; margin-top: 8px; overflow: hidden; background: #dce6ed; border-radius: 99px; }
+    .lt-tool .slp-progress span { display: block; height: 100%; background: var(--lt-link); }
+    .lt-tool .slp-loader { width: 20px; height: 20px; border: 3px solid #dce6ed; border-top-color: var(--lt-link); border-radius: 50%; animation: slp-spin .8s linear infinite; }
+    @keyframes slp-spin { to { transform: rotate(360deg); } }
+    .lt-tool .lt-actionbar { align-items: center; }
+    .lt-tool .slp-action-buttons { margin-left: auto; }
+    .lt-tool .slp-action-buttons .btn { min-width: 150px; }
+    .lt-tool .slp-footer { padding: 8px 16px 12px; color: var(--lt-muted); text-align: center; font-size: 12px; }
+    @media (max-width: 760px) {
+      .lt-tool .lt-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; }
+      .lt-tool .lt-workspace { padding-top: 88px; }
+      .lt-tool #reviewArea { scroll-margin-top: 104px; }
+      .lt-tool .slp-table-wrap { max-height: 55vh; }
+      .lt-tool .slp-action-buttons { width: 100%; }
+      .lt-tool .slp-action-buttons .btn { flex: 1 1 120px; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 </head>
-<body class="p-4 md:p-8 text-gray-800">
-
-    <div class="max-w-5xl mx-auto bg-white p-6 md:p-8 rounded-xl shadow-lg">
-        <a href="../../index.html" class="inline-flex items-center mb-4 px-3 py-1.5 rounded-full border border-gray-300 text-sm font-semibold text-gray-600 hover:text-blue-700 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-300">← 回到首頁</a>
-        <h1 class="text-3xl font-bold text-center text-blue-600 mb-3">CloudSAMS SLP PDF 分割工具</h1>
-        <p class="text-center text-sm text-gray-500 mb-4">📚 CloudSAMS bridge tool · 本機處理</p>
-
-        <!-- 離線下載按鈕（突出顯示） -->
-        <div class="mb-6 bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-            <div class="flex items-start gap-3">
-                <span class="text-3xl">📥</span>
-                <div>
-                    <div class="font-bold text-amber-900 text-base">下載離線版（單機使用）</div>
-                    <div class="text-xs text-amber-800 mt-1 leading-relaxed">
-                        所有函式庫會自動內嵌成單一 HTML 檔，下載後可離線使用、無需連網，完全符合校內封閉網絡要求。<br>
-                        <span class="text-amber-700">⚠️ 首次下載需連網，之後可永久離線。</span>
-                    </div>
-                </div>
-            </div>
-            <button id="downloadOfflineBtn" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-5 rounded-lg transition duration-200 flex items-center gap-2 shadow-md hover:shadow-lg whitespace-nowrap">
-                <span>⬇</span>
-                <span>下載離線版</span>
-            </button>
-        </div>
-
-        <!-- 可摺疊的使用說明 -->
-        <details class="mb-6 bg-blue-50 rounded-lg border border-blue-200 shadow-sm group">
-            <summary class="font-bold text-blue-800 p-4 cursor-pointer select-none list-none flex justify-between items-center hover:bg-blue-100 transition-colors rounded-lg">
-                <span class="text-lg flex items-center gap-2">
-                    📖 點擊查閱：簡明操作手冊與安全聲明
-                </span>
-                <span class="transition-transform duration-300 group-open:rotate-180">
-                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                </span>
-            </summary>
-
-            <div class="p-5 pt-2 text-sm text-gray-800 space-y-5 border-t border-blue-100">
-                <div class="bg-green-50 text-green-800 p-3 rounded border border-green-200">
-                    <strong>🛡️ 資訊安全聲明</strong>：本工具 100% 喺瀏覽器內執行，PDF 檔案從不離開你的電腦，絕不上傳任何雲端伺服器。離線版更可完全拔掉網絡線使用，方便在本機處理校務文件；請按校內私隱規定使用。
-                </div>
-
-                <div>
-                    <h3 class="font-bold text-lg text-blue-900 border-b border-blue-200 pb-1 mb-2">📋 事前準備</h3>
-                    <ul class="list-disc pl-5 space-y-1 text-gray-700">
-                        <li><strong>全班 SLP 總檔 (.pdf)</strong>：必須是系統匯出的 PDF（需包含可選取的文字，非掃描圖片）。</li>
-                        <li><strong>學生名單</strong>：建議從 Excel 複製。格式建議為 <code>班別 學號 姓名</code>（每行一位，用於自動命名檔案，例如：<code>6A 01 學生甲</code>）。</li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h3 class="font-bold text-lg text-blue-900 border-b border-blue-200 pb-1 mb-2">🚀 快速操作 3 步驟</h3>
-                    <ol class="list-decimal pl-5 space-y-3 text-gray-700">
-                        <li><strong>載入檔案與名單：</strong>上傳全班 SLP 總檔，並在下方文字框貼上學生名單。</li>
-                        <li><strong>分析 PDF 與核對頁數：</strong>點擊「第一步：分析 PDF 頁數」。系統會自動以「學生學習概覽」及「完 End of Report」尋找分頁點。<br>
-                        <span class="text-red-600 font-semibold">⚠️ 重要防呆：</span>掃描完成後，請檢視下方審核表格。若發現頁數有誤（如缺少「完」字導致誤判），可直接在表格內修改數字。</li>
-                        <li><strong>分割與下載：</strong>表格核對無誤後，點擊「第二步：確認無誤，開始分割並下載 ZIP」。系統會自動切割打包，下載完成後解壓縮，即可取得各學生的獨立 PDF 檔。</li>
-                    </ol>
-                </div>
-
-                <div>
-                    <h3 class="font-bold text-lg text-blue-900 border-b border-blue-200 pb-1 mb-2">❓ 常見排解</h3>
-                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
-                        <li><strong>錯誤：找不到關鍵字</strong> - 請確認您的 PDF 是否為純圖片檔。本工具必須能夠讀取文字才能運作。</li>
-                        <li><strong>錯誤：幾位學生的報告被合併在同一個檔案中</strong> - 這通常代表上一位學生的報告尾頁漏印了「完 End of Report」。<br>
-                        <strong>解決方法：</strong>只需在下方表格中，<strong>手動輸入正確的結束頁碼與下一位的起始頁碼</strong>即可。</li>
-                    </ul>
-                </div>
-            </div>
+<body class="lt-tool">
+  <header class="lt-topbar">
+    <a class="lt-home-link" href="../../index.html" data-offline-hide>← 全部工具</a>
+    <h1>SLP 報告分割</h1>
+    <!-- SLP_OFFLINE_BANNER -->
+    <span class="lt-privacy">檔案在本機處理</span>
+  </header>
+  <div class="lt-workspace">
+    <main class="lt-layout slp-layout">
+      <section class="lt-settings" aria-label="檔案及設定">
+        <section class="panel">
+          <h2>選擇全班 SLP PDF</h2>
+          <label class="drop-zone slp-file-zone" for="pdfFileInput">
+            <span id="fileActionLabel">選擇 PDF 檔案</span>
+            <span class="hint slp-file-hint">請選取系統匯出的文字版 PDF。</span>
+            <input type="file" id="pdfFileInput" accept="application/pdf" aria-label="選擇全班 SLP PDF">
+          </label>
+          <div class="slp-file-name" id="selectedFileName" aria-live="polite">尚未選擇檔案</div>
+        </section>
+        <section class="panel">
+          <div class="input-group">
+            <label for="studentNamesInput">學生名單（每行一位，用於命名）</label>
+            <textarea id="studentNamesInput" class="slp-names" rows="4" placeholder="6A 01 學生甲&#10;6A 02 學生乙"></textarea>
+            <p class="hint">可從 Excel 複製，格式例子：6A 01 學生甲</p>
+          </div>
+        </section>
+        <details class="panel slp-details">
+          <summary>使用說明</summary>
+          <div class="slp-details-content">
+            <p><strong>事前準備：</strong>使用 CloudSAMS 匯出的全班 SLP PDF，檔案須含可選取的文字，不能是掃描圖片。名單建議由 Excel 複製，格式為「班別 學號 姓名」，每行一位；名單用於檔名。</p>
+            <h3>操作步驟</h3>
+            <ol>
+              <li>選擇全班 SLP PDF，貼上學生名單。</li>
+              <li>按「分析頁數」。工具會按「學生學習概覽」及「完 End of Report」等字樣尋找分頁點。</li>
+              <li>核對表格中的檔名、起始頁及結束頁；如有錯誤，可直接修改頁碼。</li>
+              <li>確認後按「分割並下載 ZIP」，下載後解壓即可取得各學生的 PDF。</li>
+            </ol>
+            <h3>常見排解</h3>
+            <ul>
+              <li><strong>找不到關鍵字：</strong>請確認 PDF 是文字版，不是純圖片掃描檔。</li>
+              <li><strong>兩位學生的報告被合併：</strong>前一份報告可能漏印「完 End of Report」。在表格手動修正前一位的結束頁及下一位的起始頁。</li>
+            </ul>
+            <h3>安全</h3>
+            <p>PDF 在瀏覽器本機處理，不會上載到雲端伺服器。離線版可在沒有網絡時使用；請按校內私隱規定處理校務文件。</p>
+          </div>
         </details>
-
-        <!-- 輸入區 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">1. 選擇全班 SLP PDF 檔案</label>
-                <input type="file" id="pdfFileInput" accept="application/pdf" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border rounded-lg p-2">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">2. 貼上學生資料 (用於命名，每行一位)</label>
-                <textarea id="studentNamesInput" rows="4" class="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="6A 01 學生甲&#10;6A 02 學生乙"></textarea>
-            </div>
+        <section class="panel slp-offline" data-offline-hide>
+          <h2>離線使用</h2>
+          <p>首次下載需要連網；之後可直接開啟單一 HTML 檔使用。</p>
+          <button id="downloadOfflineBtn" type="button" class="btn btn-secondary" data-offline-hide>下載離線版</button>
+        </section>
+      </section>
+      <section class="panel lt-preview-card slp-preview-card" aria-label="分析結果">
+        <div class="preview-empty slp-preview-empty" id="emptyPreview">選擇 PDF 並按「分析頁數」，檢視每位學生的頁數範圍。</div>
+        <div id="reviewArea" class="hidden">
+          <div class="slp-review-head">
+            <h2>核對分割頁數</h2>
+            <p>檔名、起始頁及結束頁均可修改。確認後再下載 ZIP。</p>
+          </div>
+          <div class="slp-table-wrap">
+            <table class="slp-table">
+              <thead><tr><th scope="col">序號</th><th scope="col">檔名（可修改）</th><th scope="col">起始頁</th><th scope="col">結束頁</th></tr></thead>
+              <tbody id="resultTableBody"></tbody>
+            </table>
+          </div>
         </div>
-
-        <!-- 分析按鈕 -->
-        <button id="analyzeBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex justify-center items-center mb-6 shadow-md hover:shadow-lg">
-            第一步：分析 PDF 頁數
-        </button>
-
-        <!-- 狀態顯示區 -->
-        <div id="statusArea" class="hidden mb-6 bg-gray-50 p-4 rounded-lg border">
-            <div class="flex items-center space-x-3 mb-2">
-                <div id="loader" class="loader hidden"></div>
-                <p id="statusText" class="font-semibold text-gray-700">準備中...</p>
-            </div>
-            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
-                <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-        </div>
-
-        <!-- 審核與修改區 (預設隱藏) -->
-        <div id="reviewArea" class="hidden border-t border-gray-200 pt-6 mt-6">
-            <h3 class="text-xl font-bold text-gray-800 mb-2">📋 審核結果與修改</h3>
-            <p class="text-sm text-gray-600 mb-4">系統已自動找出以下分頁範圍。請核對是否正確，如有需要可直接在框內修改數字。</p>
-
-            <div class="overflow-x-auto max-h-[400px] border border-gray-300 rounded-lg shadow-inner bg-gray-50 mb-6 relative">
-                <table class="min-w-full text-sm text-left text-gray-500">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-200 sticky top-0 z-10 shadow-sm">
-                        <tr>
-                            <th scope="col" class="px-6 py-3 w-16">序號</th>
-                            <th scope="col" class="px-6 py-3">預期檔名 (可修改)</th>
-                            <th scope="col" class="px-6 py-3 w-32">起始頁</th>
-                            <th scope="col" class="px-6 py-3 w-32">結束頁</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultTableBody" class="divide-y divide-gray-200">
-                        <!-- 表格內容由 JS 動態產生 -->
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- 分割按鈕 -->
-            <button id="splitBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-4 rounded-lg transition duration-200 flex justify-center items-center text-lg shadow-md hover:shadow-lg">
-                第二步：確認無誤，開始分割並下載 ZIP
-            </button>
-        </div>
+      </section>
+    </main>
+  </div>
+  <footer class="lt-actionbar">
+    <div class="lt-action-info hidden" id="statusArea">
+      <div class="slp-status-row"><span id="loader" class="slp-loader hidden" aria-hidden="true"></span><p id="statusText" class="status-text" role="status" aria-live="polite">準備中…</p></div>
+      <div class="slp-progress"><span id="progressBar" style="width:0%"></span></div>
     </div>
-
-    <script>
+    <div class="lt-action-buttons slp-action-buttons">
+      <button id="analyzeBtn" type="button" class="btn btn-primary" disabled>分析頁數</button>
+      <button id="splitBtn" type="button" class="btn btn-primary hidden">分割並下載 ZIP</button>
+    </div>
+  </footer>
+      <script>
         // 設定 PDF.js worker
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -171,6 +167,77 @@
         const loader = document.getElementById('loader');
         const reviewArea = document.getElementById('reviewArea');
         const resultTableBody = document.getElementById('resultTableBody');
+        const emptyPreview = document.getElementById('emptyPreview');
+        const selectedFileName = document.getElementById('selectedFileName');
+        const fileActionLabel = document.getElementById('fileActionLabel');
+        const fileZone = document.querySelector('.slp-file-zone');
+        let selectedPdfFile = null;
+        let analysisRunId = 0;
+        let analysisInProgress = false;
+        let splitInProgress = false;
+        let reviewScrollTimer = 0;
+
+        function showInputError(message) {
+            setStatus(message, 0, false);
+            statusText.classList.remove('is-success', 'is-error');
+            statusText.classList.add('is-error');
+        }
+
+        function selectPdfFile(file) {
+            if (!file || splitInProgress) return false;
+            if (!/\.pdf$/i.test(file.name)) {
+                showInputError('請選擇 PDF 檔案。');
+                return false;
+            }
+            analysisRunId += 1;
+            analysisInProgress = false;
+            selectedPdfFile = file;
+            if (reviewScrollTimer) {
+                clearTimeout(reviewScrollTimer);
+                reviewScrollTimer = 0;
+            }
+            selectedFileName.textContent = file.name;
+            fileActionLabel.textContent = '換檔案';
+            fileZone.classList.add('lt-has-file');
+            reviewArea.classList.add('hidden');
+            emptyPreview.classList.remove('hidden');
+            resultTableBody.replaceChildren();
+            statusArea.classList.add('hidden');
+            statusText.className = 'status-text';
+            progressBar.style.width = '0%';
+            analyzeBtn.textContent = '分析頁數';
+            analyzeBtn.classList.add('btn-primary');
+            analyzeBtn.classList.remove('btn-secondary');
+            analyzeBtn.disabled = false;
+            splitBtn.classList.add('hidden');
+            return true;
+        }
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (file) selectPdfFile(file);
+            fileInput.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileZone.addEventListener(eventName, event => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!splitInProgress) fileZone.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileZone.addEventListener(eventName, event => {
+                event.preventDefault();
+                event.stopPropagation();
+                fileZone.classList.remove('dragover');
+            });
+        });
+        fileZone.addEventListener('drop', event => {
+            if (splitInProgress) return;
+            const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+            if (file) selectPdfFile(file);
+        });
 
         // UI 狀態更新函數
         function setStatus(text, progress, showLoader = true) {
@@ -192,16 +259,23 @@
 
         // --- 第一階段：分析 PDF 頁數 ---
         analyzeBtn.addEventListener('click', async () => {
-            const file = fileInput.files[0];
+            if (analysisInProgress || splitInProgress) return;
+            const file = selectedPdfFile;
             if (!file) {
-                alert('請先上傳 PDF 檔案！');
+                alert('請先選擇 PDF 檔案。');
                 return;
             }
+            const requestId = ++analysisRunId;
+            const isCurrentRun = () => analysisRunId === requestId && selectedPdfFile === file;
+            analysisInProgress = true;
+            analyzeBtn.disabled = true;
 
             // 初始化 UI
             reviewArea.classList.add('hidden');
-            resultTableBody.innerHTML = '';
-            statusText.className = 'font-semibold text-gray-700'; // 重置顏色
+            emptyPreview.classList.remove('hidden');
+            splitBtn.classList.add('hidden');
+            resultTableBody.replaceChildren();
+            statusText.className = 'status-text'; // 重置狀態樣式
 
             // 處理學生名單
             const rawNames = namesInput.value.trim().split('\n').filter(line => line.trim() !== '');
@@ -212,7 +286,9 @@
 
                 // 讀取檔案為 ArrayBuffer 供 PDF.js 分析
                 const arrayBuffer = await file.arrayBuffer();
+                if (!isCurrentRun()) return;
                 const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                if (!isCurrentRun()) return;
                 const numPages = pdf.numPages;
 
                 let studentRanges = [];
@@ -222,10 +298,13 @@
 
                 // 逐頁掃描
                 for (let i = 1; i <= numPages; i++) {
+                    if (!isCurrentRun()) return;
                     progressBar.style.width = `${20 + (i / numPages) * 70}%`; // 20% ~ 90%
 
                     const page = await pdf.getPage(i);
+                    if (!isCurrentRun()) return;
                     const textContent = await page.getTextContent();
+                    if (!isCurrentRun()) return;
                     const pageText = normalizePdfText(textContent.items.map(item => item.str).join(''));
 
                     // 檢查起點 (兼容中英文)
@@ -257,50 +336,61 @@
                     throw new Error("找不到『學生學習概覽』或『Student Learning Profile』關鍵字。");
                 }
 
+                if (!isCurrentRun()) return;
                 setStatus(`分析完成！共找到 ${studentRanges.length} 位學生，請核對下方表格。`, 100, false);
-                statusText.classList.remove('text-gray-700');
-                statusText.classList.add('text-green-600');
+                statusText.classList.remove('is-success', 'is-error');
+                statusText.classList.add('is-success');
 
                 // 產生表格內容
                 studentRanges.forEach((range, index) => {
                     const defaultName = index < studentNames.length ? studentNames[index] : `Student_${index + 1}`;
                     const rowHtml = `
-                        <tr class="bg-white hover:bg-blue-50 transition-colors">
-                            <td class="px-6 py-4 font-medium text-gray-900">${index + 1}</td>
-                            <td class="px-6 py-2">
-                                <input type="text" class="stu-name w-full border border-gray-300 rounded p-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" value="${defaultName}">
-                            </td>
-                            <td class="px-6 py-2">
-                                <input type="number" min="1" max="${numPages}" class="stu-start w-full border border-gray-300 rounded p-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-center" value="${range.start}">
-                            </td>
-                            <td class="px-6 py-2">
-                                <input type="number" min="1" max="${numPages}" class="stu-end w-full border border-gray-300 rounded p-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-center" value="${range.end}">
-                            </td>
+                        <tr>
+                            <td class="slp-index">${index + 1}</td>
+                            <td><label class="slp-field-label"><span class="slp-sr-only">第 ${index + 1} 位學生檔名</span><input type="text" class="stu-name" value="${defaultName}"></label></td>
+                            <td><label class="slp-field-label"><span class="slp-sr-only">第 ${index + 1} 位學生起始頁</span><input type="number" min="1" max="${numPages}" class="stu-start" value="${range.start}"></label></td>
+                            <td><label class="slp-field-label"><span class="slp-sr-only">第 ${index + 1} 位學生結束頁</span><input type="number" min="1" max="${numPages}" class="stu-end" value="${range.end}"></label></td>
                         </tr>
                     `;
                     resultTableBody.insertAdjacentHTML('beforeend', rowHtml);
                 });
 
                 // 顯示核對區塊
+                if (!isCurrentRun()) return;
+                emptyPreview.classList.add('hidden');
                 reviewArea.classList.remove('hidden');
+                analyzeBtn.textContent = '重新分析';
+                analyzeBtn.classList.remove('btn-primary');
+                analyzeBtn.classList.add('btn-secondary');
+                splitBtn.classList.remove('hidden');
                 // 平滑捲動至核對區
-                setTimeout(() => {
-                    reviewArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                reviewScrollTimer = setTimeout(() => {
+                    if (isCurrentRun() && !reviewArea.classList.contains('hidden')) {
+                        reviewArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    reviewScrollTimer = 0;
                 }, 100);
 
             } catch (error) {
+                if (!isCurrentRun()) return;
                 console.error(error);
                 setStatus(`分析失敗: ${error.message}`, 0, false);
-                statusText.classList.remove('text-gray-700');
-                statusText.classList.add('text-red-600');
+                statusText.classList.remove('is-success', 'is-error');
+                statusText.classList.add('is-error');
+            } finally {
+                if (isCurrentRun()) {
+                    analysisInProgress = false;
+                    analyzeBtn.disabled = false;
+                }
             }
         });
 
         // --- 第二階段：根據表格資料分割並下載 ---
         splitBtn.addEventListener('click', async () => {
-            const file = fileInput.files[0];
+            if (splitInProgress || analysisInProgress) return;
+            const file = selectedPdfFile;
             if (!file) {
-                alert("找不到 PDF 檔案，請重新上傳檔案！");
+                alert("找不到 PDF 檔案，請重新選擇檔案。");
                 return;
             }
 
@@ -325,8 +415,12 @@
                 }
 
                 // 2. 開始分割
+                splitInProgress = true;
+                splitBtn.disabled = true;
+                analyzeBtn.disabled = true;
+                fileInput.disabled = true;
                 setStatus("正在重新載入原始 PDF 進行分割...", 10);
-                statusText.className = 'font-semibold text-gray-700'; // 重置顏色
+                statusText.className = 'status-text'; // 重置狀態樣式
 
                 // 重新讀取一次未被 Detached 的 ArrayBuffer 供 pdf-lib 使用
                 const arrayBuffer = await file.arrayBuffer();
@@ -368,9 +462,9 @@
                 setStatus("正在打包壓縮檔...", 95);
                 const zipBlob = await zip.generateAsync({ type: "blob" });
 
-                setStatus("✅ 完成！已觸發下載 ZIP 壓縮檔。", 100, false);
-                statusText.classList.remove('text-gray-700');
-                statusText.classList.add('text-green-600');
+                setStatus("完成：已觸發下載 ZIP 壓縮檔。", 100, false);
+                statusText.classList.remove('is-success', 'is-error');
+                statusText.classList.add('is-success');
 
                 const originalFileName = file.name.replace('.pdf', '');
                 saveAs(zipBlob, `${originalFileName}_已分割.zip`);
@@ -378,16 +472,21 @@
             } catch (error) {
                 console.error(error);
                 setStatus(`分割失敗: ${error.message}`, 0, false);
-                statusText.classList.remove('text-gray-700');
-                statusText.classList.add('text-red-600');
+                statusText.classList.remove('is-success', 'is-error');
+                statusText.classList.add('is-error');
+            } finally {
+                splitInProgress = false;
+                splitBtn.disabled = false;
+                analyzeBtn.disabled = !selectedPdfFile;
+                fileInput.disabled = false;
             }
         });
 
-        // --- 第三階段：下載離線版（內嵌所有函式庫為單一 HTML） ---
+        // --- 下載離線版（內嵌共同樣式及函式庫為單一 HTML） ---
         downloadOfflineBtn.addEventListener('click', async () => {
             const originalText = downloadOfflineBtn.innerHTML;
             downloadOfflineBtn.disabled = true;
-            downloadOfflineBtn.innerHTML = '<span class="loader" style="border-color:#fff;border-top-color:#fde68a;width:16px;height:16px;"></span><span>準備中...</span>';
+            downloadOfflineBtn.innerHTML = '<span class="slp-loader slp-download-loader" aria-hidden="true"></span><span>準備中...</span>';
 
             try {
                 // 偵測是否已經在離線版中（file:// 協議下 fetch 會失敗，所以特別處理）
@@ -395,11 +494,10 @@
                     throw new Error('你已經在使用離線版，無需重新下載。');
                 }
 
-                setStatus("正在下載所有函式庫...", 5);
+                setStatus("正在準備離線版...", 5);
 
                 // 1. 抓取所有 CDN 函式庫
                 const libs = [
-                    { url: 'https://cdn.tailwindcss.com', type: 'script' },
                     { url: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', type: 'script' },
                     { url: 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', type: 'script' },
                     { url: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', type: 'script' },
@@ -407,7 +505,7 @@
                     { url: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', type: 'worker' },
                 ];
 
-                setStatus("正在下載函式庫 1/6...", 10);
+                setStatus("正在下載函式庫 1/5...", 10);
 
                 const fetched = [];
                 for (let i = 0; i < libs.length; i++) {
@@ -421,10 +519,18 @@
 
                 setStatus("正在內嵌函式庫...", 75);
 
+                const cssResponse = await fetch(new URL('../shared/local-tools.css', window.location.href), { cache: 'no-store' });
+                if (!cssResponse.ok) throw new Error('無法下載共同樣式（HTTP ' + cssResponse.status + '）');
+                const sharedCss = await cssResponse.text();
+
                 // 2. 抓取目前頁面的 HTML 原始碼
                 const pageResp = await fetch(window.location.href, { cache: 'no-store' });
                 if (!pageResp.ok) throw new Error('無法讀取目前頁面原始碼');
                 let offlineHtml = await pageResp.text();
+
+                const cssTag = /<link\s+rel=["']stylesheet["']\s+href=["']\.\.\/shared\/local-tools\.css["']\s*\/?\s*>/i;
+                offlineHtml = offlineHtml.replace(cssTag, () => `<style>\n${sharedCss}\n</style>`);
+                if (!offlineHtml.includes('<style>\n' + sharedCss)) throw new Error('找不到共同樣式標記');
 
                 // 3. 替換每個 CDN script 為內嵌
                 for (const lib of fetched) {
@@ -433,7 +539,7 @@
                         const escapedUrl = lib.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                         const regex = new RegExp(`<script\\s+src=["']${escapedUrl}["']\\s*><\/script>`, 'g');
                         const replacement = `<script>/* ${lib.url} */\n${lib.content}\n<\/script>`;
-                        const newHtml = offlineHtml.replace(regex, replacement);
+                        const newHtml = offlineHtml.replace(regex, () => replacement);
                         if (newHtml === offlineHtml) {
                             console.warn(`找不到 script tag: ${lib.url}`);
                         }
@@ -456,16 +562,14 @@
                     // 替換 workerSrc 行
                     offlineHtml = offlineHtml.replace(
                         /pdfjsLib\.GlobalWorkerOptions\.workerSrc\s*=\s*['"][^'"]+['"]/,
-                        `pdfjsLib.GlobalWorkerOptions.workerSrc = '${workerDataUri}' /* offline: inlined worker */`
+                        () => `pdfjsLib.GlobalWorkerOptions.workerSrc = '${workerDataUri}' /* offline: inlined worker */`
                     );
                 }
 
-                // 5. 加入「離線版」banner 喺 title 下面
-                const offlineBanner = `<div style="background:#fef3c7;border:2px solid #f59e0b;padding:12px 16px;border-radius:10px;margin:0 0 20px 0;text-align:center;color:#78350f;font-size:0.95em;font-weight:600;box-shadow:0 2px 6px rgba(245,158,11,0.15);">📦 <strong>離線版</strong> · 所有函式庫已內嵌，無需網絡連線</div>`;
-                offlineHtml = offlineHtml.replace(
-                    /<p class="text-center text-sm text-gray-500 mb-4">[^<]*<\/p>/,
-                    `<p class="text-center text-sm text-gray-500 mb-4">📚 CloudSAMS bridge tool · 本機處理</p>${offlineBanner}`
-                );
+                // 5. 以穩定標記插入離線提示，並隱藏單檔版不適用的導覽及下載控制
+                const offlineBanner = '<span class="slp-offline-badge">離線版</span>';
+                offlineHtml = offlineHtml.replace('<!-- SLP_OFFLINE_BANNER -->', offlineBanner);
+                offlineHtml = offlineHtml.replace('</head>', '<style>[data-offline-hide]{display:none!important}</style>\n</head>');
 
                 // 6. 觸發下載
                 setStatus("正在打包離線版...", 92);
@@ -473,15 +577,15 @@
                 const sizeMB = (blob.size / 1024 / 1024).toFixed(1);
                 saveAs(blob, `slp-split-pdf-offline-v1.html`);
 
-                setStatus(`✅ 完成！已下載離線版（${sizeMB} MB）。可直接用瀏覽器開啟，無需連網。`, 100, false);
-                statusText.classList.remove('text-gray-700');
-                statusText.classList.add('text-green-600');
+                setStatus(`完成：已下載離線版（${sizeMB} MB）。可直接用瀏覽器開啟，無需連網。`, 100, false);
+                statusText.classList.remove('is-success', 'is-error');
+                statusText.classList.add('is-success');
 
             } catch (error) {
                 console.error(error);
                 setStatus(`離線版下載失敗: ${error.message}`, 0, false);
-                statusText.classList.remove('text-gray-700');
-                statusText.classList.add('text-red-600');
+                statusText.classList.remove('is-success', 'is-error');
+                statusText.classList.add('is-error');
             } finally {
                 downloadOfflineBtn.disabled = false;
                 downloadOfflineBtn.innerHTML = originalText;

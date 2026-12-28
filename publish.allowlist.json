@@ -1651,7 +1651,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.25.7",
+      "version": "2026.12.25.8",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -2699,7 +2699,7 @@
     {
       "id": "zip-batch-extract",
       "title": "ZIP 批量解壓工具",
-      "version": "2026.11.16.4",
+      "version": "2026.12.25.5",
       "entry": "tools/zip-batch-extract/index.html",
       "entries": [
         "tools/zip-batch-extract/index.html"
@@ -2709,7 +2709,8 @@
         "tools/zip-batch-extract/app.js",
         "tools/zip-batch-extract/README.md",
         "tools/_vendor/jszip-3.10.1/jszip.min.js",
-        "tools/_vendor/jszip-3.10.1/LICENSE.markdown"
+        "tools/_vendor/jszip-3.10.1/LICENSE.markdown",
+        "tools/shared/local-tools.css"
       ],
       "transforms": {
         "injectOfflineHead": true
