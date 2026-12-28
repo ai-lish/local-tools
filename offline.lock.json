@@ -43,6 +43,12 @@
       "fileCount": 16,
       "byteLength": 3301520
     },
+    "hkdse-paper-maker": {
+      "version": "2026.12.28.2",
+      "contentHash": "9f67b54f70e2",
+      "fileCount": 7,
+      "byteLength": 93345
+    },
     "conduct-grade-average": {
       "version": "2026.11.16.4",
       "contentHash": "a40cfad3e058",

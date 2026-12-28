@@ -229,6 +229,54 @@
       "managedBy": "math-lish/local-tools"
     },
     {
+      "source": "tools/hkdse-paper-maker/index.html",
+      "destination": "tools/hkdse-paper-maker/index.html",
+      "publicMode": "offline-single-file",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/js/gen.js",
+      "destination": "tools/hkdse-paper-maker/js/gen.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/js/core.js",
+      "destination": "tools/hkdse-paper-maker/js/core.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/js/layout.js",
+      "destination": "tools/hkdse-paper-maker/js/layout.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/js/app.js",
+      "destination": "tools/hkdse-paper-maker/js/app.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/js/data-store.js",
+      "destination": "tools/hkdse-paper-maker/js/data-store.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/README.md",
+      "destination": "tools/hkdse-paper-maker/README.md",
+      "publicMode": "cli-documentation",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/hkdse-paper-maker/tool.yaml",
+      "destination": "tools/hkdse-paper-maker/tool.yaml",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
       "source": "tools/hkdse-question-split/README.md",
       "destination": "tools/hkdse-question-split/README.md",
       "publicMode": "cli-documentation",
@@ -2673,6 +2721,34 @@
         "pdfjs-dist",
         "jszip"
       ]
+    },
+    {
+      "id": "hkdse-paper-maker",
+      "title": "HKDSE 出卷工具",
+      "version": "2026.12.28.2",
+      "entry": "tools/hkdse-paper-maker/index.html",
+      "entries": [
+        "tools/hkdse-paper-maker/index.html"
+      ],
+      "files": [
+        "tools/hkdse-paper-maker/index.html",
+        "tools/hkdse-paper-maker/js/gen.js",
+        "tools/hkdse-paper-maker/js/core.js",
+        "tools/hkdse-paper-maker/js/layout.js",
+        "tools/hkdse-paper-maker/js/app.js",
+        "tools/hkdse-paper-maker/js/data-store.js",
+        "tools/hkdse-paper-maker/README.md"
+      ],
+      "transforms": {
+        "injectOfflineHead": true
+      },
+      "allowedTextUrls": [
+        {
+          "value": "https://ai-lish.github.io/local-tools/downloads/index.html#",
+          "kind": "hyperlink"
+        }
+      ],
+      "libraries": []
     },
     {
       "id": "conduct-grade-average",

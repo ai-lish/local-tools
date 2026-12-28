@@ -12,6 +12,8 @@ CloudSAMS server；有外部 API 的工具只會在使用者明確啟動後傳�
   或 Python CLI 按頁或指定範圍分割 SLP PDF；PDF 只在本機處理。
 - `hkdse-question-split`：`wip`，瀏覽器內逐題確認 HKDSE PDF 題界，卷一、卷二及 M2 可自動建議界線；M1 尚未以真卷驗收，支援跨頁拼接
   及穩定檔名圖片輸出；不連接 Drive 或 HKDSE 試算表。
+- `hkdse-paper-maker`：`beta`，瀏覽器內把題目排成公開試版面或功課版，加答題橫線及輸出 PDF，並可產生指數化簡仿題。
+  本工具不附試題；題目由使用者自行匯入，只存放在該瀏覽器，不會上載。
 - `class-photo-rename`：`wip` skeleton，改名邏輯尚未完成，不可用於正式學生相片。
 - `math-translator`：`beta`，單頁工作台、通用數學詞庫、公開試／出版社題型、教學語境示例及 EMI 分類表格；可在本地 server 模式匯入 DOCX、PDF 及可供檢視的 Google Docs，並選用 GPT-5.6 Luna、MiniMax、LocalAI 或其他 OpenAI-compatible LLM。
 - `thank-teacher-cards`：`beta`，瀏覽器內整理班別名單、OCR 文章、老師修訂稿、收稿張數和感恩卡；支援本機 JSON／CSV 匯入匯出及 Word 預覽／匯出。MiniMax OCR 只在使用者按下按鈕時直接傳送所選影像。

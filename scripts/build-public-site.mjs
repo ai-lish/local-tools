@@ -110,6 +110,7 @@ function toolTitle(file) {
   if (file.startsWith('tools/pdf-marking/')) return 'PDF 閱卷及批改工具';
   if (file.startsWith('tools/pdf-splitter/')) return 'PDF 分割及處理工具';
   if (file.startsWith('tools/hkdse-question-split/')) return 'HKDSE 試卷逐題切圖工具';
+  if (file.startsWith('tools/hkdse-paper-maker/')) return 'HKDSE 出卷工具';
   return file;
 }
 

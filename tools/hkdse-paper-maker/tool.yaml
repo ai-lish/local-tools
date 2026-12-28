@@ -1,0 +1,5 @@
+name: hkdse-paper-maker
+summary: Browser-only HKDSE paper builder with answer lines, PDF export and generated practice; question data is imported by the user
+status: beta
+runtime: browser
+entry: index.html

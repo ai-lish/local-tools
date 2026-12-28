@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HKDSE 數學出卷工具</title>
+<style>
+:root{--ink:#1d2733;--mut:#647180;--line:#d5dbe2;--bg:#eef1f4;--pan:#fff;--acc:#0b5e6b;--acc2:#e3f1f2;--bad:#a8321f;--ok:#1f7a45}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);height:100vh;display:grid;grid-template-columns:430px 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden}
+body>footer{grid-column:1/-1;margin:0!important;padding:4px!important;border-top:1px solid var(--line)} /* 離線套件加入的版本列 */
+aside{background:var(--pan);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+h1{font-size:18px;margin:0;padding:12px 16px 8px}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.card .o button.r:disabled,.card .o button.w:disabled{opacity:1}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;min-width:0}
+.data{margin:0 16px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--acc2)}
+.data p{margin:0 0 8px;font-size:14px}
+.data .row{margin:0}
+.data .bad{color:var(--bad)}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px;gap:4px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:7px 12px;background:none}
+.tabs button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.pane{flex:1;overflow:auto;padding:12px 16px 24px;min-height:0}
+.pane[hidden]{display:none}
+.row{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.row>label{color:var(--mut);min-width:64px}
+.row .g{flex:1}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.note{color:var(--mut);font-size:13px;margin:0 0 10px}
+.q{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:8px 10px}
+.q.on{border-color:var(--acc);background:var(--acc2)}
+.q header{display:flex;gap:8px;align-items:center}
+.q header b{white-space:nowrap}
+.q header span{color:var(--mut);font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q img{display:block;max-width:100%;margin-top:6px;mix-blend-mode:multiply}
+.it{border-bottom:1px solid var(--line);padding:6px 0}
+.it .t{display:flex;gap:6px;align-items:center}
+.it .t>b{min-width:26px}
+.it .t>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it button{padding:1px 8px}
+.it .c{display:flex;gap:8px;align-items:center;padding:4px 0 0 32px;color:var(--mut);font-size:13px;flex-wrap:wrap}
+.it .c select,.it .c input{padding:1px 4px;font-size:13px}
+.it .c input{width:52px}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--pan);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .g{flex:1;color:var(--mut)}
+#warn{background:#fff6e0;border-bottom:1px solid #ecd9a6;padding:7px 16px;font-size:14px}
+#warn[hidden]{display:none}
+#view{flex:1;overflow:auto;padding:18px;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-content:flex-start}
+#view canvas.pg{background:#fff;box-shadow:0 1px 5px rgba(20,35,50,.25)}
+.empty{color:var(--mut);margin:auto;text-align:center;max-width:26em}
+#quiz{flex:1;overflow:auto;padding:18px}
+#quiz[hidden],#view[hidden]{display:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;max-width:860px;margin:0 auto 14px;padding:14px 18px}
+.card canvas{display:block;max-width:100%}
+.card .o{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.card .o button{min-width:48px;font-weight:600}
+.card .o button.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.card .o button.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin-top:8px}
+.score{max-width:860px;margin:0 auto 12px;font-weight:600;display:flex;gap:12px;align-items:center}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto;height:auto;overflow:auto}aside{min-height:55vh;border-right:0;border-bottom:1px solid var(--line)}.pane{max-height:60vh}#opts{max-height:none!important}main{height:92vh}#view{padding:10px}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>HKDSE 數學出卷工具</h1>
+  <div id="data" class="data">
+    <p id="dstat">正在讀取資料…</p>
+    <div class="row"><button class="pri" id="dimp">匯入資料檔</button><button id="dclr" hidden>清除資料</button></div>
+    <input id="dfile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="whole">全卷</button><button role="tab" data-tab="pick">選題</button><button role="tab" data-tab="gen">仿題</button><button role="tab" data-tab="list">題單 <span id="cnt"></span></button>
+  </div>
+  <section class="pane" id="p-whole">
+    <div class="row"><label for="wy">年份</label><select id="wy"></select></div>
+    <div class="row"><button class="pri" id="w1">載入卷一全卷</button><button class="pri" id="w2">載入卷二全卷</button></div>
+    <p class="note">載入後會取代現有題單。卷一按原卷每題的頁數及橫線排版；卷二按原卷每頁的題目排版。</p>
+    <fieldset><legend>原卷掃描 PDF</legend><div class="row" id="scan"></div>
+    <p class="note">這是雲端硬碟內的原卷掃描檔，與公開試完全相同，可直接列印。</p></fieldset>
+  </section>
+  <section class="pane" id="p-pick" hidden>
+    <div class="row"><label for="fp">試卷</label><select id="fp"><option value="1">卷一</option><option value="2">卷二</option></select>
+      <select id="fs"><option value="">全部部分</option></select></div>
+    <div class="row"><label for="ft">課題</label><select id="ft" class="g"></select></div>
+    <div class="row"><label for="fa">年份</label><select id="fa"></select> 至 <select id="fb" aria-label="至年份"></select></div>
+    <div class="row"><span class="g" id="fn"></span><button id="addall">全部加入</button><button id="rnd">隨機加入</button><input id="rn" type="number" min="1" max="45" value="5" style="width:60px" aria-label="隨機題數"> 題</div>
+    <div id="res"></div>
+  </section>
+  <section class="pane" id="p-gen" hidden>
+    <p class="note">「指數化簡」仿題：數字隨機產生，每題有四個選項、答案和步驟。</p>
+    <div class="row"><label for="gt">題型</label><select id="gt" class="g"></select></div>
+    <div class="row"><label for="gn">題數</label><input id="gn" type="number" min="1" max="40" value="8" style="width:70px"><button class="pri" id="gadd">加入題單</button><button id="gnew">全部仿題換數字</button></div>
+  </section>
+  <section class="pane" id="p-list" hidden>
+    <div class="row"><button id="clr">清空</button><button id="sortq">按年份題號排序</button><button id="save">儲存題單</button><button id="open">開啟題單</button><input id="file" type="file" accept=".json" hidden></div>
+    <div id="items"></div>
+  </section>
+  <section class="pane" style="flex:none;border-top:1px solid var(--line);max-height:46%" id="opts">
+    <div class="row"><label>版面</label><span class="seg" data-opt="fmt"><button data-v="exam">公開試版面</button><button data-v="hw">功課版</button></span></div>
+    <div class="row"><label>語言</label><span class="seg" data-opt="lang"><button data-v="zh">中文</button><button data-v="en">English</button><button data-v="bi">中英對照</button></span></div>
+    <div class="row"><label>卷二題目</label><span class="seg" data-opt="p2"><button data-v="mc">選擇題</button><button data-v="long">長題目</button></span></div>
+    <div class="row"><label for="title">標題</label><input id="title" type="text" class="g"></div>
+    <div class="row"><label for="school">學校</label><input id="school" type="text" class="g" placeholder="可留空"></div>
+    <div class="row"><label for="time">時限</label><input id="time" type="number" min="0" style="width:70px"> 分鐘
+      <label style="min-width:0"><input type="checkbox" id="cover"> 封面</label><label style="min-width:0"><input type="checkbox" id="ans"> 答案頁</label><label style="min-width:0"><input type="checkbox" id="src"> 印出處</label></div>
+  </section>
+</aside>
+<main>
+  <div class="bar">
+    <button class="pri" id="pdf">下載 PDF</button><button id="prt">開啟 PDF 列印</button><button id="qz">網上練習</button>
+    <span class="g" id="st"></span>
+    <label>大小 <select id="zoom"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.35">135%</option></select></label>
+  </div>
+  <div id="warn" hidden></div>
+  <div id="view"></div>
+  <div id="quiz" hidden></div>
+</main>
+<script src="js/gen.js"></script>
+<script src="js/core.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/app.js"></script>
+<script src="js/data-store.js"></script>
+</body>
+</html>

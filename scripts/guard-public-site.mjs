@@ -246,7 +246,12 @@ function assertStorageAllowed(relative, content) {
       hkdseTemplateStorageCalls.filter((match) => match[1] === 'getItem').length === 1 &&
       hkdseTemplateStorageCalls.filter((match) => match[1] === 'setItem').length === 1 &&
       !/\b(?:sessionStorage|indexedDB)\b/i.test(content);
-    if (!namespacedCalculatorStorage && !namespacedThankTeacherStorage && !namespacedPdfMarkingStorage && !namespacedHkdseTemplateStorage) {
+    const namespacedHkdsePaperStorage = relative === 'tools/hkdse-paper-maker/js/data-store.js' &&
+      content.includes("const DB_NAME = 'local-tools-hkdse-paper-maker', TOOL = 'hkdse-paper-data';") &&
+      (content.match(/\bindexedDB\b/gi) || []).length === 1 &&
+      (content.match(/\bindexedDB\.open\s*\(\s*DB_NAME\s*,\s*1\s*\)/g) || []).length === 1 &&
+      !/\b(?:localStorage|sessionStorage)\b/i.test(content);
+    if (!namespacedCalculatorStorage && !namespacedThankTeacherStorage && !namespacedPdfMarkingStorage && !namespacedHkdseTemplateStorage && !namespacedHkdsePaperStorage) {
       throw new Error('unapproved browser storage in public file: ' + relative);
     }
   }
