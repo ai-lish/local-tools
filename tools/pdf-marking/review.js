@@ -5,6 +5,12 @@
     return String(entry.pageNumber) + ":" + String(entry.type) + ":" + String(entry.number);
   }
 
+  var UPSIDE_DOWN_HINT = "這頁可能上下倒轉，請把 PDF 轉正後重新載入";
+
+  function hasUpsideDownHint(page) {
+    return Array.isArray(page.pageFlags) && page.pageFlags.indexOf(UPSIDE_DOWN_HINT) >= 0;
+  }
+
   function buildReviewQueue(pages, pageCount) {
     var queue = [];
     for (var pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
@@ -12,9 +18,10 @@
       if (!page) continue;
       if (Array.isArray(page.pageFlags) && page.pageFlags.indexOf("答案卷頁：不計分、不匯出") >= 0) continue;
       if (page.pageFailure) {
+        var failureReason = Array.isArray(page.alignmentDiagnostics && page.alignmentDiagnostics.reasons)
+          ? page.alignmentDiagnostics.reasons.join(" ") : "整頁定位失敗，請檢查本頁";
         queue.push({ kind: "page", pageNumber: pageNumber, type: "page", number: 0,
-          answer: "整頁", reason: Array.isArray(page.alignmentDiagnostics && page.alignmentDiagnostics.reasons)
-            ? page.alignmentDiagnostics.reasons.join(" ") : "整頁定位失敗，請檢查本頁",
+          answer: "整頁", reason: hasUpsideDownHint(page) ? [failureReason, UPSIDE_DOWN_HINT].filter(Boolean).join(" ") : failureReason,
           diagnostic: page.alignmentDiagnostics || null, question: null, key: "page:" + String(pageNumber) });
         continue;
       }
@@ -47,11 +54,14 @@
       if (page.pageFailure) {
         var reasons = page.alignmentDiagnostics && Array.isArray(page.alignmentDiagnostics.reasons)
           ? page.alignmentDiagnostics.reasons.filter(Boolean) : [];
-        add("page-failure", "整頁定位失敗", pageNumber, reasons.join("；") || "請檢查本頁定位");
+        var detail = reasons.join("；") || "請檢查本頁定位";
+        if (hasUpsideDownHint(page)) detail += "；" + UPSIDE_DOWN_HINT;
+        add("page-failure", "整頁定位失敗", pageNumber, detail);
       }
       (Array.isArray(page.pageFlags) ? page.pageFlags : []).forEach(function (flag) {
         var text = String(flag || "");
         if (!text || text === excludedFlag || text.indexOf(identityPrefix) === 0) return;
+        if (text === UPSIDE_DOWN_HINT && page.pageFailure) return;
         add("flag:" + text, text, pageNumber, text);
       });
     }

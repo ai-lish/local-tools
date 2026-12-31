@@ -716,7 +716,31 @@
     return preparePaleMultiplePageForReview(affineResult, template, params, options);
   }
 
+  var UPSIDE_DOWN_FLAG = "這頁可能上下倒轉，請把 PDF 轉正後重新載入";
+
+  // 只供整頁定位失敗後的提示：旋轉 180 度再讀一次，只回傳能否定位，讀數全部棄掉。
+  function looksUpsideDown(data, width, height, mcCount, tfCount, expandedTemplate) {
+    try {
+      var rotated = new Uint8ClampedArray(data.length);
+      var count = width * height;
+      for (var index = 0; index < count; index += 1) {
+        var from = (count - 1 - index) * 4;
+        rotated[index * 4] = data[from];
+        rotated[index * 4 + 1] = data[from + 1];
+        rotated[index * 4 + 2] = data[from + 2];
+        rotated[index * 4 + 3] = data[from + 3];
+      }
+      var fit = gridFit(rotated, width, height, expandedTemplate);
+      return !detectPage(rotated, width, height, mcCount, tfCount, fit.calibration, fit.metadataCalibration,
+        expandedTemplate).pageFailure;
+    } catch (error) {
+      return false;
+    }
+  }
+
   root.PdfMarkingOmr = {
+    UPSIDE_DOWN_FLAG: UPSIDE_DOWN_FLAG,
+    looksUpsideDown: looksUpsideDown,
     grayAt: grayAt,
     measureBubble: measureBubble,
     measureBubbleAtCenter: measureBubbleAtCenter,

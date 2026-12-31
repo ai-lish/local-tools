@@ -17,6 +17,8 @@
   <script defer src="alignment-overlay.js"></script>
   <script defer src="pdf-export.js"></script>
   <script defer src="review.js"></script>
+  <script defer src="item-stats.js"></script>
+  <script defer src="item-stats-ui.js"></script>
   <script defer src="ai-review.js"></script>
   <script defer src="demo.js"></script>
   <script defer src="template-store.js"></script>
@@ -915,6 +917,18 @@
             </label>
           </div>
         </details>
+        <details id="item-stats-details" class="item-stats-details">
+          <summary>每題統計</summary>
+          <div class="item-stats-controls">
+            <label class="field inline" id="item-stats-class-field" hidden><span>班別</span><select id="item-stats-class"></select></label>
+            <label class="field inline"><span>排序</span><select id="item-stats-order"><option value="number">題號</option><option value="rate">答對率由低至高</option></select></label>
+            <button class="button" id="item-stats-print" type="button">列印個人錯題表</button>
+            <label class="item-stats-check"><input id="item-stats-show-key" type="checkbox" checked><span>顯示正確答案</span></label>
+          </div>
+          <p class="item-stats-note" id="item-stats-print-message" role="status"></p>
+          <p class="item-stats-note" id="item-stats-summary"></p>
+          <ol id="item-stats-list" class="item-stats-list"></ol>
+        </details>
       </section>
     </section>
     <footer>預設只在本機處理；只有輸入 API key 並按下 AI 覆核時，才會把去識別裁切圖送往所選服務 · 建議桌面瀏覽器</footer>
@@ -934,5 +948,6 @@ window.addEventListener("load", function () {
   document.body.insertBefore(warning, document.body.firstChild);
 });
 </script>
+  <div id="wrong-sheets-print" class="wrong-sheets-print"></div>
 </body>
 </html>

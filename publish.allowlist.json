@@ -175,6 +175,18 @@
       "managedBy": "math-lish/local-tools"
     },
     {
+      "source": "tools/pdf-marking/item-stats.js",
+      "destination": "tools/pdf-marking/item-stats.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
+      "source": "tools/pdf-marking/item-stats-ui.js",
+      "destination": "tools/pdf-marking/item-stats-ui.js",
+      "publicMode": "cli-source",
+      "managedBy": "math-lish/local-tools"
+    },
+    {
       "source": "tools/pdf-marking/demo.js",
       "destination": "tools/pdf-marking/demo.js",
       "publicMode": "cli-source",
@@ -1699,7 +1711,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.29.1",
+      "version": "2026.12.31.1",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -1730,6 +1742,8 @@
         "tools/pdf-marking/choice-wizard-ui.js",
         "tools/pdf-marking/choice-review-table.js",
         "tools/pdf-marking/review.js",
+        "tools/pdf-marking/item-stats.js",
+        "tools/pdf-marking/item-stats-ui.js",
         "tools/pdf-marking/demo.js",
         "tools/pdf-marking/model.js",
         "tools/pdf-marking/geometry.js",
@@ -1949,7 +1963,7 @@
     {
       "id": "pdf-marking",
       "title": "PDF 閱卷及批改工具",
-      "version": "2026.11.27.13",
+      "version": "2026.12.31.1",
       "entry": "tools/pdf-marking/index.html",
       "entries": [
         "tools/pdf-marking/index.html"
@@ -1972,6 +1986,8 @@
         "tools/pdf-marking/choice-wizard-ui.js",
         "tools/pdf-marking/choice-review-table.js",
         "tools/pdf-marking/review.js",
+        "tools/pdf-marking/item-stats.js",
+        "tools/pdf-marking/item-stats-ui.js",
         "tools/pdf-marking/demo.js",
         "tools/pdf-marking/model.js",
         "tools/pdf-marking/geometry.js",
@@ -2171,7 +2187,7 @@
     {
       "id": "pdf-marking-choice",
       "title": "批改 PDF（選擇題）",
-      "version": "2026.11.27.8",
+      "version": "2026.12.31.1",
       "entry": "tools/pdf-marking/index.html",
       "entries": [
         "tools/pdf-marking/index.html"
@@ -2190,6 +2206,8 @@
         "tools/pdf-marking/choice-wizard-ui.js",
         "tools/pdf-marking/choice-review-table.js",
         "tools/pdf-marking/review.js",
+        "tools/pdf-marking/item-stats.js",
+        "tools/pdf-marking/item-stats-ui.js",
         "tools/pdf-marking/demo.js",
         "tools/pdf-marking/model.js",
         "tools/pdf-marking/geometry.js",

@@ -1478,6 +1478,11 @@
   }
 
   function shortPageFailureReason(page, diagnostic) {
+    return page && Array.isArray(page.pageFlags) && page.pageFlags.indexOf(omr.UPSIDE_DOWN_FLAG) >= 0
+      ? omr.UPSIDE_DOWN_FLAG : baseShortPageFailureReason(page, diagnostic);
+  }
+
+  function baseShortPageFailureReason(page, diagnostic) {
     var thresholds = page && page.thresholds || {};
     if (thresholds.allPale) return "全頁填色太淡";
     var reasons = diagnostic && Array.isArray(diagnostic.reasons) ? diagnostic.reasons : [];
@@ -2975,6 +2980,7 @@
         var fit = omr.gridFit(rendered.data.data, rendered.canvas.width, rendered.canvas.height, template);
         var detected = omr.detectPage(rendered.data.data, rendered.canvas.width, rendered.canvas.height,
           settings.mcCount, settings.tfCount, fit.calibration, fit.metadataCalibration, template);
+        addUpsideDownHint(detected, rendered, settings, template);
         var identityRequirements = window.PdfMarkingChoiceWizard.identityRequirements(state.template, detected.identityRequirements);
         var page = {
           questions: detected.questions,
@@ -3015,6 +3021,13 @@
     syncAnswerKeyExcludedPage();
     els.readOmr.disabled = false;
     setStep(3); keepChoiceWizardReviewSurfaceVisible(); updateControls(); renderCurrentMode();
+  }
+
+  // 只加提示文字；旋轉後的讀數不會採用。
+  function addUpsideDownHint(detected, rendered, settings, template) {
+    if (!detected.pageFailure || !omr.looksUpsideDown(rendered.data.data, rendered.canvas.width, rendered.canvas.height,
+      settings.mcCount, settings.tfCount, template)) return;
+    detected.pageFlags = detected.pageFlags.concat([omr.UPSIDE_DOWN_FLAG]);
   }
 
   function confirmFocusedQuestion() {
@@ -3137,6 +3150,7 @@
           var fit = omr.gridFit(rendered.data.data, rendered.canvas.width, rendered.canvas.height, expanded);
           var detected = omr.detectPage(rendered.data.data, rendered.canvas.width, rendered.canvas.height,
             settings.mcCount, settings.tfCount, fit.calibration, fit.metadataCalibration, expanded);
+          addUpsideDownHint(detected, rendered, settings, expanded);
           var identityRequirements = window.PdfMarkingChoiceWizard.identityRequirements(state.template, detected.identityRequirements);
           rereadPages[pageNumber] = {
             questions: detected.questions,
@@ -3191,7 +3205,7 @@
     response.status = "manual"; response.reason = ""; response.reviewed = true;
     if (page.pageFailure && page.questions.every(function (question) { return question.status !== "review"; })) {
       page.pageFailure = false;
-      page.pageFlags = (page.pageFlags || []).filter(function (flag) { return flag.indexOf("整頁定位失敗") < 0; });
+      page.pageFlags = (page.pageFlags || []).filter(function (flag) { return flag.indexOf("整頁定位失敗") < 0 && flag !== omr.UPSIDE_DOWN_FLAG; });
     }
     renderCurrentMode();
   }
@@ -3268,8 +3282,21 @@
     return [data.rows[0]].concat(data.rows.slice(1).sort(function (left, right) { return compareExportRows(data, left, right); }));
   }
 
+  function itemStatsContext() {
+    if (state.mode !== "choice") return { visible: false };
+    if (!Object.keys(state.choicePages).length) return { visible: true, error: "載入 PDF 並讀圈後，這裏會顯示統計。" };
+    var settings = choiceSettings();
+    if (!settings.valid) return { visible: true, error: settings.message || "請先輸入完整答案。" };
+    return { visible: true, config: { pages: state.choicePages, pageCount: state.pageCount, settings: settings,
+      excludedPages: state.excludedAnswerPage ? [state.excludedAnswerPage] : [],
+      items: geometry.expandChoiceTemplate(state.template, { mcCount: settings.mcCount, tfCount: settings.tfCount }).items } };
+  }
+
+  var itemStatsUI = window.PdfMarkingItemStatsUI.create(itemStatsContext);
+
   function renderExportPreview() {
     if (!els.exportPreviewHead || !els.exportPreviewBody) return;
+    if (itemStatsUI) itemStatsUI.render();
     var data;
     try {
       data = buildCurrentExportData();
@@ -3526,7 +3553,7 @@
         return ["定位校正幅度較大，請檢查整頁對齊", "定位校正後仍有較大殘差，請檢查整頁對齊",
           "班別讀取未確認", "學號讀取未確認",
           "整頁定位失敗：可能是空白頁、方向錯誤或分組位置不符，請核對本頁",
-          omr.FORCED_READ_REVIEW_FLAG, ANSWER_KEY_EXCLUDED_FLAG].indexOf(flag) >= 0;
+          omr.FORCED_READ_REVIEW_FLAG, ANSWER_KEY_EXCLUDED_FLAG, omr.UPSIDE_DOWN_FLAG].indexOf(flag) >= 0;
       }) : [],
       classWasEdited: Boolean(source.classWasEdited), studentIdWasEdited: Boolean(source.studentIdWasEdited)
     };
