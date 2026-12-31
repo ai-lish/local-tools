@@ -1,95 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant-HK">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>使用簡介｜HKDSE PDF 逐題切圖</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/local-tools.css">
   <style>
-    :root { color-scheme: dark; --bg:#0b1017; --panel:#121a26; --line:#2a3648; --text:#e8eef7; --muted:#a3b1c4; --accent:#6ea8ff; --warn:#f2b84b; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; }
-    a { color: var(--accent); }
-    header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); }
-    main { width: min(100% - 32px, 900px); margin: 0 auto; padding: 28px 0 64px; }
-    h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.3; }
-    h2 { margin: 44px 0 10px; font-size: 23px; line-height: 1.4; }
-    p { margin: 0 0 12px; }
-    ul { margin: 0 0 12px; padding-left: 1.3em; }
-    li { margin-bottom: 6px; }
-    figure { margin: 14px 0 0; }
-    figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
-    figcaption { margin-top: 6px; color: var(--muted); font-size: 14px; }
-    .open { display: inline-block; margin-top: 6px; padding: 10px 18px; border-radius: 10px; background: #2f6fe0; color: #fff; font-weight: 700; text-decoration: none; }
-    .note { padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-    .table { overflow-x: auto; }
-    table { width: 100%; min-width: 560px; border-collapse: collapse; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: 14px; }
-    code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+    .lt-tool .lt-guide-link { color: #fff; text-decoration: none; }
+    .lt-tool .lt-guide-link:hover { color: #fff; background: rgba(255,255,255,.14); text-decoration: underline; }
+    .lt-tool .lt-guide-link:focus-visible { color: #fff; outline: 3px solid #fff; outline-offset: 2px; }
+    .lt-tool .guide-actions a.btn { text-decoration: none; }
+    .lt-tool .guide-workspace { display: block; overflow: auto; }
+    .lt-tool .guide-content { width: min(100% - 32px, 980px); margin: 0 auto; padding: 24px 0 48px; }
+    .lt-tool .guide-content h1 { margin: 0 0 10px; font-size: 30px; }
+    .lt-tool .guide-content h2 { margin: 28px 0 8px; font-size: 21px; }
+    .lt-tool .guide-content p { margin: 0 0 10px; }
+    .lt-tool .guide-content ul { margin: 0 0 12px; padding-left: 1.3em; }
+    .lt-tool .guide-content li { margin-bottom: 5px; }
+    .lt-tool .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+    .lt-tool .guide-figure { margin: 12px 0 18px; }
+    .lt-tool .guide-figure img { display: block; width: min(100%, 820px); height: auto; border: 1px solid var(--lt-line); border-radius: 10px; background: #fff; }
+    .lt-tool .guide-figure figcaption { margin-top: 5px; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .guide-note { margin: 12px 0; padding: 12px; border-left: 3px solid #d2a33a; border-radius: 8px; color: #5c4a1f; background: #fff9e8; }
+    .lt-tool .guide-table-wrap { overflow-x: auto; border: 1px solid var(--lt-line); border-radius: 10px; }
+    .lt-tool .guide-table { width: 100%; min-width: 560px; border-collapse: collapse; background: #fff; }
+    .lt-tool .guide-table th, .lt-tool .guide-table td { padding: 9px 10px; border-bottom: 1px solid var(--lt-line); text-align: left; vertical-align: top; }
+    .lt-tool .guide-table th { color: var(--lt-muted); font-size: 13px; }
+    .lt-tool .guide-code { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media (max-width: 760px) {
+      .lt-tool .guide-workspace { padding-top: 76px; }
+      .lt-tool .guide-content { width: min(100% - 24px, 980px); padding-top: 12px; }
+      .lt-tool .guide-content h1 { font-size: 25px; }
+      .lt-tool .guide-content h2 { font-size: 19px; }
+    }
   </style>
 </head>
-<body>
-  <header>
-    <strong>HKDSE PDF 逐題切圖</strong>
-    <a href="index.html">返回工具</a>
+<body class="lt-tool">
+  <header class="lt-topbar">
+    <a class="lt-home-link" href="../../index.html">← 全部工具</a>
+    <h1>HKDSE 逐題切圖</h1>
+    <a class="lt-guide-link" href="index.html">返回工具</a>
+    <span class="lt-privacy">檔案在本機處理</span>
   </header>
-  <main>
-    <h1>使用簡介</h1>
-    <p>把一份試卷 PDF 切成一題一張圖。工具會先建議每題的位置，你核對後便可一次下載。</p>
-    <p>PDF 只在你的瀏覽器內處理，不會上載。工具不附試卷，請使用你自己持有的檔案。</p>
-    <a class="open" href="index.html">開啟工具</a>
+  <main class="lt-workspace guide-workspace">
+    <article class="guide-content">
+      <h1>使用簡介</h1>
+      <p>把一份試卷 PDF 切成逐題圖片。先設定卷別及輸出方式，再由工具建議界線或手動建立題目表，核對後下載。</p>
+      <p>PDF 只在瀏覽器內處理，不會上載。工具不附試卷，請使用你有權處理的檔案。</p>
+      <div class="guide-actions"><a class="btn" href="index.html">開啟工具</a></div>
 
-    <h2>1. 放入試卷，選好設定</h2>
-    <p>拖入 PDF，然後選卷別、年份、語言。「題數」可留空；手動輸入的預期題數會保留作比對，自動建議或範本填入的題數不會當作預期值，載入另一份 PDF 時會清除。</p>
-    <figure><img src="guide/1-settings.webp" alt="已載入示範試卷，卷別選了 P1，年份 2024"><figcaption>本頁截圖所用的是自擬的示範試卷，共五題。</figcaption></figure>
+      <h2>1. 載入 PDF 及設定</h2>
+      <p>選擇或拖放 PDF，設定卷別、年份、語言及內容。題數可留空；手動填寫的題數會用作比對，自動建議或範本套用的題數不會當作預期值，換另一份 PDF 時會清除。第一題所在頁預設為 2；沒有封面的檔案請改為 1。</p>
+      <p>「進階設定」可調整甲部最後題號、輸出 DPI、圖片格式及左右裁切；「界線範本」可匯入、匯出或儲存設定。</p>
+      <figure class="guide-figure"><img src="guide/1-settings.webp" alt="設定畫面：已載入自擬卷一 PDF，六題示範卷"><figcaption>示範試卷由程式自擬，共六題。</figcaption></figure>
 
-    <h2>2. 按「自動建議界線」</h2>
-    <p>先看「第一題所在頁」。有封面的試卷通常是第 2 頁；沒有封面便改為 1。工具會自動轉正歪斜的掃描頁，再找出每題的開始和結束。</p>
-    <figure><img src="guide/2-auto.webp" alt="自動建議完成，列出每頁找到的題數"><figcaption>完成後會列出每頁找到多少題。示範試卷只有五題，所以出現題數提示。</figcaption></figure>
+      <h2>2. 建議或建立界線</h2>
+      <p>卷一、卷二及 M2 可按「自動建議界線」；P2 會按題號欄偵測，P1 及 M2 會按答題簿外框及答題線偵測。M1 可沿用答題簿設定，但尚未以真卷驗收。評卷參考請手動建立題目表及設定界線。答題線和外框會剪走，只留下題目。</p>
+      <p>題數提示只作核對參考。例如本簡介的自擬示範卷只有六題，因此會出現「卷一通常有 19 題」的提示。</p>
+      <p>工具只按偵測次序編號，不辨識題號數字。已有界線時，確認後才會覆蓋；處理期間可以取消。</p>
+      <figure class="guide-figure"><img src="guide/2-auto.webp" alt="自動建議完成，列出每頁找到的題數及警告"><figcaption>總覽上方會列出每頁題數及偵測警告。</figcaption></figure>
 
-    <h2>3. 逐題核對總覽圖</h2>
-    <p>看每張圖的題號、圖形、表格和分數是否齊全，以及題數和次序是否正確。</p>
-    <figure><img src="guide/3-overview.webp" alt="五張題目縮圖，答題線和外框已剪走"><figcaption>答題線和外框會剪走，只留下題目。</figcaption></figure>
-    <p class="note" style="margin-top:14px">工具只按先後次序編號，不會讀題號。如果 PDF 缺頁或重複了一頁，之後的檔名便會錯位，所以必須對照圖上的題號。</p>
+      <h2>3. 核對總覽</h2>
+      <p>逐題查看題號、圖形、表格、分數及題數次序。總覽縮圖會顯示輸出檔名；按縮圖可選取題目並跳到頁面預覽。</p>
+      <figure class="guide-figure"><img src="guide/3-overview.webp" alt="總覽分頁顯示六張自擬題目縮圖及警告"></figure>
+      <p class="guide-note">題目若跨越多頁，輸出會把各頁範圍拼成一張長圖。評卷參考請手動設定每題界線。工具不讀取題號；如 PDF 缺頁或重複頁，檔名次序可能錯位，必須逐題核對。</p>
 
-    <h2>4. 修正不準的題目</h2>
-    <ul>
-      <li>按總覽圖內的題目，工具會跳到該頁。</li>
-      <li>按「設定起點」或「設定終點」，再在「頁面預覽」上按一下新位置。</li>
-      <li>也可以直接改表內的頁碼和百分比。題目跨頁時，把終點設在下一頁，輸出會拼成一張長圖。</li>
-    </ul>
-    <figure><img src="guide/4-adjust.webp" alt="左邊是頁面預覽，右邊是題目表，第 3 題已選取"></figure>
+      <h2>4. 調整界線</h2>
+      <ul>
+        <li>按「調整界線」，在題目表選擇題目。</li>
+        <li>按「設定起點」或「設定終點」，再在頁面預覽中點選位置；也可直接輸入頁碼及百分比。</li>
+        <li>跨頁題目可把起點及終點設在不同頁；左右裁切可移除答題簿外框或側邊提示。</li>
+        <li>自動建議的逐頁轉正及裁切可關閉；關閉後須重新核對所有界線。</li>
+      </ul>
+      <figure class="guide-figure"><img src="guide/4-adjust.webp" alt="調整界線分頁顯示頁面預覽及六欄題目表"></figure>
 
-    <h2>5. 下載</h2>
-    <p>檢查通過後，按「下載逐題 ZIP」。</p>
-    <figure><img src="guide/5-output.webp" alt="檢查及輸出一欄，有下載目前一題和下載逐題 ZIP 兩個按鈕"></figure>
-    <p style="margin-top:12px">檔名例子：卷一及卷二是 <code>2024Q01_q.png</code>；M1 及 M2 是 <code>2024AQ01_q.png</code>；英文版會加上 <code>_en</code>。</p>
+      <h2>5. 檢查及下載</h2>
+      <p>底部會顯示檢查結果。全部通過後，按「下載逐題 ZIP」；也可先下載目前一題。ZIP 內含逐題 PNG 或 JPG 及 manifest.csv。</p>
+      <figure class="guide-figure"><img src="guide/5-output.webp" alt="輸出操作列顯示檢查通過及下載逐題 ZIP"></figure>
+      <p>檔名例子：卷一及卷二為 <span class="guide-code">2024Q01_q.png</span>；M1 及 M2 為 <span class="guide-code">2024AQ01_q.png</span>；英文版會加上 <span class="guide-code">_en</span>。</p>
 
-    <h2>6. 留待下次再做</h2>
-    <p>在「界線範本」匯出 JSON，或儲存到此瀏覽器。下次先載入同一份 PDF，再套用範本，並選「同一份 PDF 續做」。</p>
-    <figure><img src="guide/6-template.webp" alt="界線範本一欄，已匯出範本"></figure>
+      <h2>6. 儲存界線範本</h2>
+      <p>在設定階段的「界線範本」匯出 JSON，或儲存到此瀏覽器。之後載入 PDF、匯入或預覽範本，按「套用到目前題目表」後再核對及微調。要在同一份 PDF 續做，請選「同一份 PDF 續做（保留轉正及裁切）」；套用到另一份 PDF 時選擇不使用逐頁調整，並重新核對界線。</p>
+      <figure class="guide-figure"><img src="guide/6-template.webp" alt="設定階段的界線範本預覽和套用選項"></figure>
 
-    <h2>各卷別適用情況</h2>
-    <p>「甲部最後題號」會按卷別及年份預設：P1 為 14；M2 在 2012–2013 年為 10、2014／2024／2025 年為 9、其他年份為 8；M1 為 8；P2 不使用此欄。手動修改或套用範本後會保留；「清除並重新開始」會恢復自動預設。</p>
-    <div class="table"><table>
-      <thead><tr><th>卷別</th><th>通常題數</th><th>甲部最後題號</th><th>測試情況</th></tr></thead>
-      <tbody>
-        <tr><td>卷一（P1）</td><td>19（2016 年 20）</td><td>14</td><td>已試 24 份 2012–2025 年中、英文卷</td></tr>
-        <tr><td>卷二（P2）</td><td>45</td><td>不用設定</td><td>已試 25 份 2012–2025 年中、英文卷</td></tr>
-        <tr><td>M2</td><td>12 至 14</td><td>2012–13 年：10<br>2014、2024–25 年：9<br>2015–23 年：8</td><td>已試 22 份 2012–2025 年中、英文卷</td></tr>
-        <tr><td>M1</td><td>按試卷</td><td>按試卷</td><td>未用真卷測試，請加倍小心核對</td></tr>
-      </tbody>
-    </table></div>
+      <h2>各卷別適用情況</h2>
+      <p>「甲部最後題號」會按卷別及年份預設：P1 為 14；M2 在 2012–2013 年為 10、2014／2024／2025 年為 9、其他年份為 8；M1 為 8；P2 不使用此欄。手動修改或套用範本後會保留；按「清除並重新開始」可恢復自動預設。</p>
+      <div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th>卷別</th><th>通常題數</th><th>甲部最後題號</th><th>驗收情況</th></tr></thead>
+        <tbody>
+          <tr><td>卷一（P1）</td><td>19（2016 年 20）</td><td>14</td><td>已試 24 份 2012–2025 年中、英文卷</td></tr>
+          <tr><td>卷二（P2）</td><td>45</td><td>不用設定</td><td>已試 25 份 2012–2025 年中、英文卷</td></tr>
+          <tr><td>M2</td><td>12 至 14</td><td>2012–13 年：10；2014、2024–25 年：9；2015–23 年：8</td><td>已試 22 份 2012–2025 年中、英文卷</td></tr>
+          <tr><td>M1</td><td>按試卷</td><td>按試卷</td><td>未用真卷測試，請加倍核對</td></tr>
+        </tbody>
+      </table></div>
 
-    <h2>常見問題</h2>
-    <ul>
-      <li><strong>找不到題目：</strong>先檢查卷別和第一題所在頁。一頁印了兩頁的掃描檔不適用，請先分成單頁，或改用手動設定。</li>
-      <li><strong>題數太多或太少：</strong>看狀態文字列出的每頁題數，找出不對的一頁，再改表內的界線。</li>
-      <li><strong>圖邊有一小截直線：</strong>紙張掃描時彎曲所致。可取消「使用自動轉正及逐頁左右裁切」，改用自己的左右裁切位置，但要重新核對所有界線。</li>
-      <li><strong>評卷參考：</strong>自動建議是為試題而設。評卷參考請填題數，按「建立題目表」，再逐題設定界線。</li>
-    </ul>
-    <p>切出來的圖片仍屬原試卷內容，使用和分享時請留意版權。</p>
-    <a class="open" href="index.html">開啟工具</a>
+      <h2>常見問題</h2>
+      <ul>
+        <li><strong>找不到題目：</strong>檢查卷別和第一題所在頁。一頁印了兩頁的掃描檔暫不支援，請先分成單頁或手動設定。</li>
+        <li><strong>題數太多或太少：</strong>查看總覽上方每頁題數，按提示檢查頁碼範圍，再逐題修正。</li>
+        <li><strong>圖邊有一小截直線：</strong>掃描紙張彎曲可能造成。可關閉自動轉正及逐頁裁切，改用統一左右裁切；之後須重新核對界線。</li>
+        <li><strong>評卷參考：</strong>自動建議是為試題版式而設。評卷參考請手動建立題目表，再逐題設定界線。</li>
+      </ul>
+      <p>切出的圖片仍屬原試卷內容，使用及分享時請遵守版權規定。</p>
+      <div class="guide-actions"><a class="btn btn-secondary" href="index.html">返回工具</a></div>
+    </article>
   </main>
 </body>
 </html>

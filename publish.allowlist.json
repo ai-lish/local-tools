@@ -1699,7 +1699,7 @@
     {
       "id": "core-all",
       "title": "核心工具全套",
-      "version": "2026.12.25.8",
+      "version": "2026.12.29.1",
       "entry": "START-HERE.html",
       "entries": [
         "tools/image-upscaler/index.html",
@@ -2573,7 +2573,7 @@
     {
       "id": "hkdse-question-split",
       "title": "HKDSE 試卷逐題切圖工具",
-      "version": "2026.12.25.7",
+      "version": "2026.12.29.1",
       "entry": "tools/hkdse-question-split/index.html",
       "entries": [
         "tools/hkdse-question-split/index.html"
@@ -2594,7 +2594,8 @@
         "tools/_vendor/pdfjs-3.11.174/pdf.worker.embedded.js",
         "tools/_vendor/pdfjs-3.11.174/LICENSE",
         "tools/_vendor/jszip-3.10.1/jszip.min.js",
-        "tools/_vendor/jszip-3.10.1/LICENSE.markdown"
+        "tools/_vendor/jszip-3.10.1/LICENSE.markdown",
+        "tools/shared/local-tools.css"
       ],
       "transforms": {
         "injectOfflineHead": true

@@ -6,716 +6,465 @@
   <title>HKDSE Split Question｜逐題切圖</title>
   <link rel="icon" href="data:,">
   <meta name="description" content="把 HKDSE 試卷 PDF 以人手確認的題目界線切成逐題圖片。檔案只在本機瀏覽器處理。">
+  <link rel="stylesheet" href="../shared/local-tools.css">
   <style>
-    :root {
-      --bg: #0d1117;
-      --panel: #151b24;
-      --panel-2: #1d2632;
-      --panel-3: #253244;
-      --border: #314055;
-      --text: #edf2f7;
-      --muted: #9aa9bb;
-      --accent: #6ca7ff;
-      --accent-strong: #3985f6;
-      --good: #58d68d;
-      --warn: #f1bd55;
-      --bad: #f17676;
-      --shadow: 0 18px 45px rgba(0, 0, 0, .22);
+    .lt-tool [hidden] { display: none !important; }
+    .lt-tool .lt-guide-link { color: #fff; text-decoration: none; }
+    .lt-tool .lt-guide-link:hover { color: #fff; background: rgba(255,255,255,.14); text-decoration: underline; }
+    .lt-tool .lt-guide-link:focus-visible { color: #fff; outline: 3px solid #fff; outline-offset: 2px; }
+    .lt-tool .hkdse-layout { display: block; width: 100%; max-width: none; margin: 0; padding: 0; overflow: auto; }
+    .lt-tool .setup-stage { display: grid; grid-template-columns: minmax(320px, 390px) minmax(0, 1fr); gap: 14px; width: 100%; max-width: 1480px; margin: 0 auto; padding: 14px 20px 20px; align-items: start; }
+    .lt-tool .settings-column { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-height: calc(100vh - 150px); overflow: auto; padding: 1px 3px 6px 1px; }
+    .lt-tool .hkdse-card { padding: 14px; }
+    .lt-tool .hkdse-card h2, .lt-tool .hkdse-details h2 { margin: 0 0 10px; font-size: 16px; }
+    .lt-tool .hkdse-card p { margin: 0 0 10px; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .hkdse-dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 116px; padding: 14px; text-align: center; }
+    .lt-tool .hkdse-dropzone .drop-title { display: block; margin: 0; font-size: 15px; }
+    .lt-tool .hkdse-dropzone .drop-hint { display: block; max-width: 34em; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .hkdse-dropzone.lt-has-file { flex-direction: row; min-height: 44px; height: 44px; padding: 0 12px; justify-content: center; }
+    .lt-tool .hkdse-dropzone.lt-has-file .drop-hint { display: none; }
+    .lt-tool .file-line { display: none; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--lt-line); border-radius: 9px; background: #f8fafb; min-width: 0; }
+    .lt-tool .file-line.show { display: flex; }
+    .lt-tool .file-line strong { min-width: 0; overflow-wrap: anywhere; color: var(--lt-ink); }
+    .lt-tool .file-line span { margin-left: auto; color: var(--lt-muted); font-size: 12px; white-space: nowrap; }
+    .lt-tool .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin: 0; }
+    .lt-tool .field { margin: 0; min-width: 0; }
+    .lt-tool .field label { display: block; margin: 0 0 4px; color: var(--lt-ink); font-size: 12px; font-weight: 600; }
+    .lt-tool .field input, .lt-tool .field select { width: 100%; min-width: 0; min-height: 44px; padding: 7px 9px; border: 1px solid #aebdca; border-radius: 8px; color: var(--lt-ink); background: #fff; }
+    .lt-tool .field .hint { margin-top: 4px; color: var(--lt-muted); font-size: 11px; }
+    .lt-tool .settings-grid .field:nth-child(5), .lt-tool .settings-grid .field:nth-child(6) { grid-column: span 1; }
+    .lt-tool .auto-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lt-line); }
+    .lt-tool .auto-range-title { grid-column: 1 / -1; margin: 0; color: var(--lt-ink); font-size: 13px; font-weight: 700; }
+    .lt-tool #autoStatus { grid-column: 1 / -1; margin: 0; padding: 7px 9px; border-radius: 8px; color: var(--lt-muted); background: #f8fafb; font-size: 11px; white-space: pre-line; overflow-wrap: anywhere; }
+    .lt-tool #autoStatus.is-warning { color: #704900; background: #fff7df; border: 1px solid #ead49a; }
+    .lt-tool #autoStatus.is-error { color: var(--lt-danger); background: #fff4f2; border: 1px solid #e2aaa6; }
+    .lt-tool .hkdse-details { min-width: 0; padding: 0; }
+    .lt-tool .hkdse-details > summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; color: var(--lt-ink); font-weight: 700; cursor: pointer; list-style: none; }
+    .lt-tool .hkdse-details > summary::-webkit-details-marker { display: none; }
+    .lt-tool .hkdse-details > summary::after { content: "＋"; color: var(--lt-link); font-size: 17px; }
+    .lt-tool .hkdse-details[open] > summary::after { content: "−"; }
+    .lt-tool .hkdse-details-body { padding: 0 14px 14px; border-top: 1px solid var(--lt-line); }
+    .lt-tool .advanced-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 12px; }
+    .lt-tool .setting-note { margin-top: 10px; padding: 8px 10px; border-left: 3px solid #d2a33a; border-radius: 5px; color: #5c4a1f; background: #fff9e8; font-size: 12px; }
+    .lt-tool .template-panel > p { margin: 0 0 10px; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .template-controls, .lt-tool .template-offsets, .lt-tool .template-actions, .lt-tool .saved-template-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+    .lt-tool .template-controls { padding-top: 12px; }
+    .lt-tool .template-controls .field { flex: 1 1 100%; }
+    .lt-tool .template-controls .btn { flex: 1 1 130px; }
+    .lt-tool .template-controls label, .lt-tool .template-offsets label { display: block; margin-bottom: 4px; color: var(--lt-ink); font-size: 12px; font-weight: 600; }
+    .lt-tool .template-status, .lt-tool .template-summary, .lt-tool .template-warning, .lt-tool .template-errors, .lt-tool .template-confirm { margin-top: 9px; white-space: pre-line; font-size: 12px; overflow-wrap: anywhere; }
+    .lt-tool .template-status { color: var(--lt-muted); }
+    .lt-tool .template-status.bad, .lt-tool .template-errors { color: var(--lt-danger); }
+    .lt-tool .template-status.good { color: var(--lt-success); }
+    .lt-tool .template-status.warn, .lt-tool .template-warning { color: #704900; }
+    .lt-tool .template-preview { margin-top: 12px; padding: 12px; border: 1px solid var(--lt-line); border-radius: 10px; background: #f8fafb; }
+    .lt-tool .template-offsets { margin-top: 9px; }
+    .lt-tool .template-offsets .field { flex: 1 1 150px; }
+    .lt-tool .template-errors { padding-left: 20px; }
+    .lt-tool .template-confirm { padding: 10px; border: 1px solid #ead49a; border-radius: 8px; color: #704900; background: #fff9e8; }
+    .lt-tool .template-confirm .btn { margin: 6px 6px 0 0; }
+    .lt-tool .template-confirm-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .lt-tool .template-confirm-choice > span { flex: 1 1 100%; }
+    .lt-tool .template-confirm-choice .btn { min-height: 44px; margin: 0; }
+    .lt-tool .saved-templates { display: grid; gap: 8px; margin-top: 12px; }
+    .lt-tool .saved-template { min-width: 0; padding: 10px; border: 1px solid var(--lt-line); border-radius: 9px; background: #f8fafb; }
+    .lt-tool .saved-template-name { color: var(--lt-ink); font-weight: 700; overflow-wrap: anywhere; }
+    .lt-tool .saved-template-meta { margin: 3px 0 8px; color: var(--lt-muted); font-size: 11px; }
+    .lt-tool .saved-template-actions input { flex: 1 1 100%; min-width: 0; min-height: 44px; padding: 7px 9px; border: 1px solid #aebdca; border-radius: 8px; color: var(--lt-ink); background: #fff; }
+    .lt-tool .saved-template-actions .btn { min-height: 44px; }
+    .lt-tool .setup-preview-slot, .lt-tool #adjustPreviewSlot { min-width: 0; }
+    .lt-tool #pagePreview { display: flex; flex-direction: column; min-width: 0; max-height: calc(100vh - 150px); scroll-margin-top: 90px; }
+    .lt-tool #pagePreview .panel-head { flex: 0 0 auto; }
+    .lt-tool .thumbs { display: flex; flex: 0 0 auto; align-items: flex-start; gap: 7px; max-height: none; max-width: 100%; padding: 2px 2px 5px; overflow-x: auto; overflow-y: hidden; }
+    .lt-tool .thumb { appearance: none; box-sizing: border-box; display: flex; flex: 0 0 70px; flex-direction: column; align-items: stretch; gap: 3px; width: 70px; height: 78px; min-width: 70px; min-height: 0; padding: 3px; overflow: hidden; border: 1px solid var(--lt-line); border-radius: 7px; color: var(--lt-ink); background: #f8fafb; box-shadow: none; }
+    .lt-tool .thumb canvas { display: block; flex: 0 0 auto; width: 100%; max-width: 100%; max-height: 50px; height: auto; object-fit: contain; }
+    .lt-tool .thumb.active { border-color: var(--lt-link); box-shadow: 0 0 0 2px rgba(37, 107, 166, .14); }
+    .lt-tool .thumb .page-no { display: block; flex: 0 0 auto; width: 100%; padding: 1px 2px; color: var(--lt-ink); background: transparent; font-size: 10px; line-height: 14px; text-align: center; white-space: nowrap; }
+    .lt-tool .page-view { flex: 1 1 auto; min-height: 250px; max-height: calc(100vh - 330px); margin-top: 6px; padding: 8px; border: 1px solid var(--lt-line); border-radius: 10px; background: #f8fafb; overflow: auto; }
+    .lt-tool .page-view canvas { max-width: 100%; }
+    .lt-tool .page-help { flex: 0 0 auto; margin-top: 7px; color: var(--lt-muted); font-size: 11px; }
+    .lt-tool .page-help strong { color: var(--lt-link); }
+    .lt-tool .review-stage { width: 100%; max-width: 1480px; margin: 0 auto; padding: 4px 20px 10px; min-width: 0; }
+    .lt-tool .review-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; margin-bottom: 4px; padding: 4px 10px; border: 1px solid var(--lt-line); border-radius: 10px; background: #fff; }
+    .lt-tool #reviewSummaryText { min-width: 0; color: var(--lt-ink); font-weight: 600; overflow-wrap: anywhere; }
+    .lt-tool #editSettingsBtn { flex: 0 0 auto; white-space: nowrap; }
+    .lt-tool .hkdse-tabs { display: flex; gap: 6px; margin: 0 0 4px; padding: 2px; border-bottom: 1px solid var(--lt-line); }
+    .lt-tool .hkdse-tab { min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 9px 9px 0 0; color: var(--lt-muted); background: transparent; font-weight: 700; }
+    .lt-tool .hkdse-tab[aria-selected="true"] { color: var(--lt-navy); border-color: var(--lt-line); border-bottom-color: #fff; background: #fff; box-shadow: inset 0 3px 0 var(--lt-link); }
+    .lt-tool .hkdse-tabpanel { min-width: 0; }
+    .lt-tool .overview-panel { min-height: 300px; padding: 14px; }
+    .lt-tool .overview-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .lt-tool .overview-heading h2 { margin: 0; font-size: 17px; }
+    .lt-tool .overview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus { display: flex; flex-direction: column; margin: 10px 0; max-height: 180px; overflow: auto; white-space: pre-line; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus .auto-status-line { display: block; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus .auto-status-line.is-count-warning { order: -3; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus .auto-status-line.is-warning-line { order: -2; color: #704900; font-weight: 600; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus .auto-status-line.is-pinned { position: sticky; top: 0; z-index: 1; background: inherit; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus .auto-status-line.is-count-warning.is-pinned { order: -4; }
+    .lt-tool #autoStatusOverviewSlot #autoStatus .auto-status-line.is-warning-line.is-pinned { order: -3; }
+    .lt-tool #overviewStatus { margin: 0 0 8px; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool #overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+    .lt-tool #overview .overview-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 7px; border: 1px solid var(--lt-line); border-radius: 10px; color: var(--lt-ink); background: #fff; text-align: left; }
+    .lt-tool #overview .overview-label { overflow-wrap: anywhere; font-size: 12px; font-weight: 700; }
+    .lt-tool #overview .overview-warning { color: #704900; font-size: 11px; }
+    .lt-tool #overview canvas { display: block; width: 100%; height: auto; border: 1px solid var(--lt-line); background: #fff; }
+    .lt-tool .adjust-grid { display: grid; grid-template-columns: minmax(410px, 34%) minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; }
+    .lt-tool .adjust-grid .main-column { min-width: 0; }
+    .lt-tool .table-panel { min-width: 0; padding: 12px; }
+    .lt-tool .table-panel > .panel-head { display: flex; align-items: center; gap: 8px; }
+    .lt-tool .table-panel > .panel-head > div { display: flex; min-width: 0; align-items: baseline; gap: 8px; }
+    .lt-tool .table-panel > .panel-head h2 { margin: 0; font-size: 15px; white-space: nowrap; }
+    .lt-tool .table-panel > .panel-head .meta { font-size: 11px; }
+    .lt-tool .boundary-bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; padding: 8px; border: 1px solid var(--lt-line); border-radius: 9px; background: rgba(255,255,255,.98); }
+    .lt-tool .boundary-bar span { flex: 1 1 auto; min-width: 110px; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .boundary-bar .btn { min-height: 44px; padding: 7px 10px; }
+    .lt-tool .boundary-bar .active { color: var(--lt-navy); background: #eaf2f8; border-color: var(--lt-link); box-shadow: inset 0 0 0 1px var(--lt-link); }
+    .lt-tool .boundary-help { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; color: var(--lt-navy); background: #edf5fb; font-size: 12px; scroll-margin-top: 94px; }
+    .lt-tool .boundary-help[hidden] { display: none !important; }
+    .lt-tool #pagePreview.boundary-active .page-view { cursor: crosshair; outline: 3px solid #256ba6; outline-offset: -3px; }
+    .lt-tool #pagePreview.boundary-active .page-view canvas { cursor: crosshair; }
+    .lt-tool .table-wrap { overflow: auto; border: 1px solid var(--lt-line); border-radius: 9px; }
+    .lt-tool .table-wrap table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; background: #fff; }
+    .lt-tool .table-wrap th { position: sticky; top: 0; z-index: 1; padding: 7px 5px; color: var(--lt-muted); background: #edf3f7; border-bottom: 1px solid var(--lt-line); white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+    .lt-tool .table-wrap th:nth-child(1) { width: 9%; }
+    .lt-tool .table-wrap th:nth-child(2) { width: 9%; }
+    .lt-tool .table-wrap th:nth-child(3), .lt-tool .table-wrap th:nth-child(4) { width: 19%; }
+    .lt-tool .table-wrap th:nth-child(5) { width: 33%; }
+    .lt-tool .table-wrap th:nth-child(6) { width: 11%; }
+    .lt-tool .table-wrap td { padding: 5px 4px; border-bottom: 1px solid var(--lt-line); vertical-align: middle; overflow-wrap: anywhere; }
+    .lt-tool .table-wrap tr.selected { background: #eef5fa; }
+    .lt-tool .table-wrap tr.invalid { background: #fff4f2; }
+    .lt-tool .id { color: var(--lt-navy); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    .lt-tool .table-wrap td input, .lt-tool .table-wrap td select { width: 100%; min-width: 0; min-height: 44px; padding: 4px 5px; border: 1px solid #aebdca; border-radius: 6px; color: var(--lt-ink); background: #fff; font-size: 11px; }
+    .lt-tool .coord { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; }
+    .lt-tool .coord small { display: none; }
+    .lt-tool .row-status { color: var(--lt-success); font-size: 10px; overflow-wrap: anywhere; }
+    .lt-tool .row-status.bad { color: var(--lt-danger); }
+    .lt-tool .row-status.muted { color: var(--lt-muted); }
+    .lt-tool .validation { margin: 0; color: var(--lt-muted); font-size: 12px; }
+    .lt-tool .validation.good { color: var(--lt-success); }
+    .lt-tool .validation.bad { color: var(--lt-danger); }
+    .lt-tool .validation.warn { color: #704900; }
+    .lt-tool .error-details { margin-top: 6px; color: var(--lt-danger); font-size: 12px; }
+    .lt-tool .error-details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+    .lt-tool .error-list { max-height: 110px; margin: 0; padding: 5px 0 5px 22px; overflow: auto; }
+    .lt-tool .progress { height: 6px; margin-top: 6px; }
+    .lt-tool .hkdse-actionbar { align-items: center; }
+    .lt-tool .lt-action-info { flex: 1 1 360px; }
+    .lt-tool .lt-action-buttons { position: relative; align-items: center; }
+    .lt-tool #setupActionButtons, .lt-tool #reviewActionButtons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+    .lt-tool #setupActionButtons[hidden], .lt-tool #reviewActionButtons[hidden], .lt-tool #setupStage[hidden], .lt-tool #reviewStage[hidden] { display: none !important; }
+    .lt-tool #autoConfirm { position: absolute; right: 18px; bottom: calc(100% + 8px); z-index: 31; width: min(440px, calc(100vw - 28px)); margin: 0; padding: 10px; color: #704900; background: #fff9e8; box-shadow: 0 -3px 16px rgba(18, 48, 74, .12); }
+    .lt-tool #autoConfirm .auto-confirm-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .lt-tool #autoConfirm .auto-confirm-choice > span { flex: 1 1 100%; }
+    .lt-tool #autoConfirm .btn { min-height: 44px; margin: 0; }
+    .lt-tool #returnReviewBtn { min-width: 0; }
+    .lt-tool .lt-actionbar { position: sticky; }
+    .lt-tool .empty { min-height: 130px; color: var(--lt-muted); background: #f8fafb; border-color: var(--lt-line); }
+    .lt-tool .empty[hidden] { display: none !important; }
+    .lt-tool .lt-workspace { min-width: 0; }
+    .lt-tool .hkdse-setup-empty { min-height: 220px; }
+    .lt-tool .template-adjustment-choice { display: grid; gap: 7px; }
+    .lt-tool .template-adjustment-choice p { margin: 0 0 4px; }
+    .lt-tool .template-adjustment-choice label { display: flex; align-items: start; gap: 8px; min-height: 44px; }
+    .lt-tool .template-adjustment-choice input { margin-top: 5px; }
+    @media (min-width: 1180px) and (max-height: 719.98px) {
+      .lt-tool .adjust-grid #pagePreview { max-height: none; }
+      .lt-tool .table-wrap { max-height: max(250px, calc(100vh - 330px)); }
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 10% 0%, rgba(74, 122, 194, .16), transparent 32rem),
-        var(--bg);
-      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI",
-        "PingFang TC", "Microsoft JhengHei", sans-serif;
+    @media (min-width: 1180px) and (min-height: 720px) {
+      .lt-tool .hkdse-layout { display: flex; flex-direction: column; }
+      .lt-tool .setup-stage { flex: 0 0 auto; }
+      .lt-tool #reviewStage:not([hidden]) { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+      .lt-tool .review-summary, .lt-tool .hkdse-tabs { flex: 0 0 auto; }
+      .lt-tool .overview-panel { flex: 1 1 0; min-height: 0; overflow: auto; }
+      .lt-tool #adjustPanel:not([hidden]) { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+      .lt-tool .adjust-grid { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+      .lt-tool #adjustPreviewSlot, .lt-tool .adjust-grid .main-column { display: flex; flex-direction: column; min-height: 0; }
+      .lt-tool .adjust-grid #pagePreview, .lt-tool .table-panel { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; max-height: none; }
+      .lt-tool .table-panel > :not(.table-wrap) { flex: 0 0 auto; }
+      .lt-tool .adjust-grid .page-view, .lt-tool .table-wrap { flex: 1 1 0; min-height: 0; max-height: none; }
     }
-
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: .48; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(13, 17, 23, .82);
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      backdrop-filter: blur(14px);
+    @media (max-width: 1179.98px) {
+      .lt-tool .adjust-grid { grid-template-columns: minmax(0, 1fr); }
+      .lt-tool .adjust-grid #pagePreview { max-height: none; }
+      .lt-tool .adjust-grid .page-view { max-height: 50vh; }
+      .lt-tool .table-wrap { max-height: 50vh; }
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
+    @media (max-width: 900px) {
+      .lt-tool .setup-stage { grid-template-columns: minmax(0, 1fr); }
+      .lt-tool .settings-column { max-height: none; overflow: visible; }
+      .lt-tool #pagePreview { max-height: none; }
     }
-
-    .brand-mark {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent-strong), #8e68f0);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: -.04em;
-    }
-
-    .brand small {
-      display: block;
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: .14em;
-      line-height: 1.15;
-    }
-
-    .brand strong { display: block; font-size: 15px; line-height: 1.3; }
-    .topbar .privacy { margin-left: auto; color: var(--good); font-size: 12px; }
-    .topbar .back {
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 12px;
-    }
-    .topbar .back:hover { border-color: var(--accent); color: var(--accent); }
-
-    .shell {
-      width: min(1540px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 28px 0 50px;
-    }
-
-    .intro {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      align-items: end;
-      margin-bottom: 20px;
-    }
-
-    h1, h2, p { margin: 0; }
-    h1 { font-size: clamp(24px, 3vw, 36px); letter-spacing: -.04em; }
-    .intro p { max-width: 720px; margin-top: 8px; color: var(--muted); }
-    .badge {
-      flex: 0 0 auto;
-      padding: 7px 10px;
-      border: 1px solid rgba(88, 214, 141, .35);
-      border-radius: 999px;
-      color: var(--good);
-      background: rgba(88, 214, 141, .07);
-      font-size: 12px;
-    }
-
-    .panel {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: rgba(21, 27, 36, .92);
-      box-shadow: var(--shadow);
-    }
-
-    .settings {
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .drop-zone {
-      display: grid;
-      place-items: center;
-      min-height: 148px;
-      padding: 20px;
-      border: 2px dashed #42536b;
-      border-radius: 13px;
-      text-align: center;
-      background: linear-gradient(135deg, rgba(43, 71, 108, .24), rgba(29, 38, 50, .52));
-      transition: .18s ease;
-    }
-
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--accent);
-      background: rgba(57, 133, 246, .13);
-      transform: translateY(-1px);
-    }
-
-    .drop-zone .drop-icon { font-size: 34px; }
-    .drop-zone strong { display: block; margin-top: 3px; font-size: 16px; }
-    .drop-zone span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
-    .drop-zone input { display: none; }
-
-    .file-line {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      color: var(--accent);
-      background: rgba(57, 133, 246, .09);
-      font-size: 12px;
-    }
-    .file-line.show { display: flex; }
-    .file-line strong { color: var(--text); word-break: break-all; }
-    .file-line span { margin-left: auto; white-space: nowrap; color: var(--muted); }
-
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(10, minmax(90px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .field label {
-      display: block;
-      margin-bottom: 5px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .field input, .field select {
-      width: 100%;
-      min-height: 37px;
-      padding: 7px 9px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      background: var(--panel-2);
-      outline: none;
-    }
-    .field input:focus, .field select:focus { border-color: var(--accent); }
-    .field .hint { margin-top: 4px; color: var(--muted); font-size: 10px; }
-
-    .setting-note {
-      margin-top: 12px;
-      padding: 9px 11px;
-      border-left: 3px solid var(--warn);
-      color: #d7dee8;
-      background: rgba(241, 189, 85, .08);
-      font-size: 12px;
-    }
-
-    .settings-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .template-panel { margin: 18px 0; padding: 16px; }
-    .template-panel h2 { margin: 0 0 5px; font-size: 15px; }
-    .template-panel > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
-    .template-controls, .template-offsets, .template-actions, .saved-template-actions {
-      display: flex; flex-wrap: wrap; align-items: end; gap: 8px;
-    }
-    .template-controls .field { flex: 1 1 220px; }
-    .template-controls input, .template-offsets input, .saved-template input {
-      width: 100%; min-height: 38px; padding: 7px 9px; border: 1px solid var(--border);
-      border-radius: 8px; color: var(--text); background: rgba(13, 17, 23, .7);
-    }
-    .template-status, .template-summary, .template-warning, .template-errors, .template-confirm {
-      margin-top: 10px; white-space: pre-line; font-size: 12px;
-    }
-    .template-status { color: var(--muted); }
-    .template-status.bad, .template-errors { color: var(--bad); }
-    .template-status.good { color: var(--good); }
-    .template-status.warn { color: var(--warn); }
-    .template-warning { color: var(--warn); }
-    .template-preview { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
-    .template-offsets { margin-top: 10px; }
-    .template-offsets .field { flex: 1 1 180px; }
-    .template-offsets label, .template-controls label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
-    .saved-templates { display: grid; gap: 8px; margin-top: 14px; }
-    .saved-template { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: rgba(13, 17, 23, .45); }
-    .saved-template-name { font-weight: 700; overflow-wrap: anywhere; }
-    .saved-template-meta { margin: 3px 0 8px; color: var(--muted); font-size: 11px; }
-    .saved-template-actions .btn { min-height: 32px; padding: 5px 8px; font-size: 11px; }
-    .template-confirm { padding: 9px; border: 1px solid rgba(241, 189, 85, .45); border-radius: 8px; color: var(--warn); }
-    .template-confirm .btn { margin: 6px 6px 0 0; }
-
-    .btn {
-      min-height: 38px;
-      padding: 8px 13px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      color: var(--text);
-      background: var(--panel-2);
-      transition: .15s ease;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--accent); color: #fff; }
-    .btn.primary { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
-    .btn.primary:hover:not(:disabled) { background: #4c95ff; }
-    .btn.good { border-color: rgba(88, 214, 141, .55); color: var(--good); }
-    .btn.danger { border-color: rgba(241, 118, 118, .45); color: var(--bad); }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(260px, 340px) minmax(520px, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .preview {
-      position: sticky;
-      top: 80px;
-      padding: 16px;
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .panel-head h2 { font-size: 14px; }
-    .panel-head .meta { color: var(--muted); font-size: 11px; }
-
-    .thumbs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      max-height: 430px;
-      padding: 2px;
-      overflow: auto;
-    }
-
-    .thumb {
-      position: relative;
-      min-height: 100px;
-      padding: 4px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: var(--panel-2);
-    }
-    .thumb:hover, .thumb.active { border-color: var(--accent); }
-    .thumb.active { box-shadow: 0 0 0 2px rgba(108, 167, 255, .22); }
-    .thumb canvas { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
-    .thumb .page-no {
-      position: absolute;
-      left: 7px;
-      bottom: 7px;
-      padding: 2px 5px;
-      border-radius: 4px;
-      color: #fff;
-      background: rgba(0, 0, 0, .7);
-      font-size: 10px;
-    }
-
-    .empty[hidden] { display: none; }
-    #autoStatus { white-space: pre-line; }
-    .intro a { color: var(--accent); }
-    .empty {
-      display: grid;
-      place-items: center;
-      min-height: 170px;
-      padding: 20px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 12px;
-    }
-
-    .page-view {
-      margin-top: 14px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #10151c;
-      overflow: auto;
-    }
-    .page-view canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; }
-    .page-help { margin-top: 8px; color: var(--muted); font-size: 11px; }
-    .page-help strong { color: var(--accent); }
-
-    .main-column { min-width: 0; }
-    .table-panel { padding: 16px; }
-
-    .boundary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--panel-2);
-    }
-    .boundary-bar span { margin-right: auto; color: var(--muted); font-size: 12px; }
-    .boundary-bar .btn { min-height: 31px; padding: 5px 9px; font-size: 12px; }
-    .boundary-bar .active { border-color: var(--accent); color: var(--accent); background: rgba(108, 167, 255, .12); }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 850px; }
-    th {
-      padding: 8px 6px;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-      font-size: 10px;
-      font-weight: 600;
-      text-align: left;
-      white-space: nowrap;
-    }
-    td {
-      padding: 7px 6px;
-      border-bottom: 1px solid rgba(49, 64, 85, .58);
-      vertical-align: middle;
-    }
-    tbody tr { transition: .12s ease; }
-    tbody tr:hover, tbody tr.selected { background: rgba(108, 167, 255, .08); }
-    tbody tr.invalid { background: rgba(241, 118, 118, .08); }
-    .id {
-      color: var(--accent);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-    td input, td select {
-      width: 100%;
-      min-width: 54px;
-      min-height: 31px;
-      padding: 4px 6px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      background: rgba(13, 17, 23, .6);
-      outline: none;
-      font-size: 11px;
-    }
-    td input:focus, td select:focus { border-color: var(--accent); }
-    td .file-name { min-width: 190px; }
-    .coord { display: grid; grid-template-columns: 55px 55px; gap: 4px; }
-    .coord small { grid-column: 1 / -1; color: var(--muted); font-size: 9px; }
-    .row-status { color: var(--good); font-size: 10px; white-space: nowrap; }
-    .row-status.bad { color: var(--bad); }
-    .row-status.muted { color: var(--muted); }
-
-    .output-panel {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
-      align-items: center;
-      margin-top: 18px;
-      padding: 16px;
-    }
-    .output-panel h2 { font-size: 14px; }
-    .output-panel p { margin-top: 4px; color: var(--muted); font-size: 12px; }
-    .output-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
-    .validation {
-      margin-top: 10px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-    .validation.good { color: var(--good); }
-    .validation.bad { color: var(--bad); }
-    .validation.warn { color: var(--warn); }
-    .error-list { margin: 7px 0 0; padding-left: 17px; color: var(--bad); font-size: 11px; }
-
-    .progress {
-      display: none;
-      height: 5px;
-      margin-top: 10px;
-      overflow: hidden;
-      border-radius: 99px;
-      background: var(--panel-3);
-    }
-    .progress.show { display: block; }
-    .progress i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .12s; }
-
-    .footnote {
-      margin-top: 16px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-    .footnote strong { color: var(--text); }
-
-    @media (max-width: 1050px) {
-      .settings-grid { grid-template-columns: repeat(4, 1fr); }
-      .workspace { grid-template-columns: 1fr; }
-      .preview { position: static; }
-      .thumbs { max-height: 250px; grid-template-columns: repeat(6, 1fr); }
-    }
-
-    @media (max-width: 640px) {
-      .topbar { padding: 14px 16px; }
-      .topbar .privacy { display: none; }
-      .shell { width: min(100% - 20px, 1540px); padding-top: 18px; }
-      .intro { display: block; }
-      .intro .badge { display: inline-block; margin-top: 12px; }
-      .settings-grid { grid-template-columns: repeat(2, 1fr); }
-      .thumbs { grid-template-columns: repeat(4, 1fr); }
-      .output-panel { grid-template-columns: 1fr; }
-      .output-actions { justify-content: start; }
-      .template-panel { padding: 12px; }
-      .template-controls .btn, .template-actions .btn { flex: 1 1 auto; }
+    @media (max-width: 760px) {
+      .lt-tool .lt-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; min-height: 76px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; padding: 7px 12px; }
+      .lt-tool .lt-topbar h1 { font-size: 17px; }
+      .lt-tool .lt-guide-link { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 9px; }
+      .lt-tool .lt-privacy { grid-column: 2 / -1; width: auto; margin: 0; font-size: 12px; }
+      .lt-tool .lt-workspace { padding-top: 82px; }
+      .lt-tool .hkdse-layout { padding: 0; }
+      .lt-tool .setup-stage, .lt-tool .review-stage { padding: 10px 12px 14px; }
+      .lt-tool #pagePreview .page-view { min-height: 230px; max-height: 50vh; }
+      .lt-tool .review-summary { align-items: flex-start; }
+      .lt-tool #reviewSummaryText { flex: 1 1 0; font-size: 12px; }
+      .lt-tool #editSettingsBtn { white-space: nowrap; }
+      .lt-tool .table-wrap { max-height: 52vh; }
+      .lt-tool .table-wrap table { min-width: 720px; }
+      .lt-tool .lt-actionbar { padding: 8px 12px; gap: 7px; }
+      .lt-tool .lt-action-info { flex-basis: 100%; }
+      .lt-tool .lt-action-buttons { width: 100%; margin-left: 0; justify-content: stretch; }
+      .lt-tool #setupActionButtons, .lt-tool #reviewActionButtons { width: 100%; justify-content: stretch; }
+      .lt-tool #setupActionButtons .btn, .lt-tool #reviewActionButtons .btn, .lt-tool .lt-action-buttons > .btn { flex: 1 1 130px; min-width: 0; }
+      .lt-tool .settings-grid, .lt-tool .advanced-grid, .lt-tool .auto-range { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lt-tool #autoConfirm { right: 8px; bottom: calc(100% + 6px); }
     }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="../../index.html">
-      <span class="brand-mark">HK</span>
-      <span><small>HKDSE TOOLS</small><strong>Split Question</strong></span>
-    </a>
-    <span class="privacy">● 檔案只在此瀏覽器處理</span>
-    <a class="back" href="guide.html">使用簡介</a>
-    <a class="back" href="../../index.html">回到 Local Tools</a>
+<body class="lt-tool hkdse-tool">
+  <header class="lt-topbar">
+    <a class="lt-home-link" href="../../index.html">← 全部工具</a>
+    <h1>HKDSE 逐題切圖</h1>
+    <a class="lt-guide-link" href="guide.html">使用簡介</a>
+    <span class="lt-privacy">檔案在本機處理</span>
   </header>
-
-  <main class="shell">
-    <div class="intro">
-      <div>
-        <h1>PDF 逐題切圖</h1>
-        <p>拖入一份試卷 PDF，逐題確認起止位置，再輸出穩定命名的圖片。跨頁題目會自動拼成一張長圖，方便稍後放入圖庫或主表流程。第一次使用？請看<a href="guide.html">圖文使用簡介</a>。</p>
-      </div>
-      <span class="badge">階段一・瀏覽器本機版</span>
-    </div>
-
-    <section class="panel settings">
-      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="拖入或選擇 PDF">
-        <div>
-          <div class="drop-icon">⇩</div>
-          <strong>拖入 PDF 到這裡</strong>
-          <span>或按一下選擇檔案；不會上載到 Drive 或任何伺服器。P1 試題答題簿可直接作題目來源。</span>
-          <input id="fileInput" type="file" accept="application/pdf,.pdf">
-        </div>
-      </div>
-      <div class="file-line" id="fileLine">
-        <strong id="fileName"></strong>
-        <span id="fileMeta"></span>
-      </div>
-
-      <div class="settings-grid">
-        <div class="field">
-          <label for="paper">卷別</label>
-          <select id="paper">
-            <option value="M2">M2</option>
-            <option value="M1">M1</option>
-            <option value="P1">P1</option>
-            <option value="P2">P2</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="year">年份</label>
-          <input id="year" type="number" min="2000" max="2100" value="2012">
-        </div>
-        <div class="field">
-          <label for="language">語言</label>
-          <select id="language">
-            <option value="zh">中文</option>
-            <option value="en">英文</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="kind">內容</label>
-          <select id="kind">
-            <option value="q">題目</option>
-            <option value="a">Marking</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="count">題數</label>
-          <input id="count" type="number" min="1" max="200" placeholder="可留空">
-          <div class="hint">可留空；手動輸入的題數會保留作比對，工具填入的題數不會當成預期題數。</div>
-        </div>
-        <div class="field" id="sectionField">
-          <label for="sectionEnd">甲部最後題號</label>
-          <input id="sectionEnd" type="number" min="0" max="200" value="8">
-          <div class="hint" id="sectionHint">P1 預設 14；改卷別或年份時自動更新。手動修改或套用範本後會保留；逐題可改。</div>
-        </div>
-        <div class="field">
-          <label for="dpi">輸出 DPI</label>
-          <select id="dpi">
-            <option value="150">150</option>
-            <option value="200" selected>200</option>
-            <option value="250">250</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="format">圖片格式</label>
-          <select id="format">
-            <option value="png">PNG</option>
-            <option value="jpg">JPG</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="leftPercent">左裁切位置 %</label>
-          <input id="leftPercent" type="number" min="0" max="100" step="0.1" value="0">
-          <div class="hint">頁面左至右，0 = 不裁切</div>
-        </div>
-        <div class="field">
-          <label for="rightPercent">右裁切位置 %</label>
-          <input id="rightPercent" type="number" min="0" max="100" step="0.1" value="100">
-          <div class="hint">頁面左至右，100 = 不裁切</div>
-        </div>
-      </div>
-      <div class="setting-note" id="modeHint">
-        題目界線由你在右側頁面預覽點選確認；工具不會猜題號、課題或分數。P1 的試題答題簿就是題目來源；如要移除答題簿外框或側邊提示，可設定左右裁切位置。若題目跨頁，起點及終點可放在不同頁，輸出會拼成一張圖。
-      </div>
-      <div class="setting-note" id="autoPanel">
-        <strong>自動建議界線</strong>
-        <div class="settings-actions">
-          <label>第一題所在頁 <input id="autoFirst" type="number" min="1" value="2" style="width:5em"></label>
-          <label>最後一頁 <input id="autoLast" type="number" min="1" placeholder="最後一頁" style="width:7em"></label>
-          <button class="btn primary" id="autoBtn" type="button" disabled>自動建議界線</button>
-          <button class="btn" id="autoCancel" type="button" hidden>取消處理</button>
-        </div>
-        <p id="autoStatus" role="status"></p>
-        <label><input type="checkbox" id="useAdjustments" disabled> 使用自動轉正及逐頁左右裁切</label>
-        <div class="template-confirm" id="autoConfirm" hidden>已有界線，確認覆蓋？
-          <button class="btn primary" id="autoConfirmBtn" type="button">確認覆蓋</button>
-          <button class="btn" id="autoDismiss" type="button">取消</button>
-        </div>
-      </div>
-      <div class="settings-actions">
-        <button class="btn primary" id="buildBtn" type="button">建立題目表</button>
-        <button class="btn" id="resetBtn" type="button">清除並重新開始</button>
-      </div>
-    </section>
-
-    <section class="panel template-panel" aria-labelledby="templateTitle">
-      <h2 id="templateTitle">界線範本</h2>
-      <p>可把目前題目界線及輸出設定匯出為 JSON，或儲存在此瀏覽器；範本不會包含 PDF 內容、檔案名稱或路徑。</p>
-      <div class="template-controls">
-        <div class="field">
-          <label for="templateName">範本名稱</label>
-          <input id="templateName" type="text" maxlength="100" placeholder="例如：M2 2026 中文題目">
-        </div>
-        <button class="btn" id="saveTemplateBtn" type="button">儲存到此瀏覽器</button>
-        <button class="btn primary" id="exportTemplateBtn" type="button">匯出範本 JSON</button>
-        <button class="btn" id="importTemplateBtn" type="button">匯入範本 JSON</button>
-        <input id="templateFileInput" type="file" accept="application/json,.json" hidden>
-      </div>
-      <div class="template-status" id="templateStatus" role="status" aria-live="polite"></div>
-      <div class="template-confirm" id="saveTemplateChoice" role="group" aria-live="polite" aria-labelledby="saveTemplateChoiceTitle" hidden>
-        <strong id="saveTemplateChoiceTitle">此範本 ID 已在瀏覽器清單中。請選擇儲存方式：</strong>
-        <button class="btn primary" id="overwriteTemplateBtn" type="button">覆蓋原範本</button>
-        <button class="btn" id="saveAsNewTemplateBtn" type="button">另存為新範本</button>
-        <button class="btn" id="cancelTemplateSaveBtn" type="button">取消</button>
-      </div>
-      <div class="template-preview" id="templatePreview" hidden>
-        <strong>範本預覽</strong>
-        <div class="template-summary" id="templateSummary"></div>
-        <div class="template-warning" id="templateWarning"></div>
-        <div class="template-offsets">
-          <div class="field">
-            <label for="pageOffsetInput">整體頁碼位移（整數）</label>
-            <input id="pageOffsetInput" type="number" step="1" value="0">
-          </div>
-          <div class="field">
-            <label for="verticalOffsetInput">整體上下位移（百分點）</label>
-            <input id="verticalOffsetInput" type="number" min="-100" max="100" step="0.1" value="0">
-          </div>
-        </div>
-        <div class="template-summary">頁碼位移會加到每個已設定的起點及終點頁；上下位移是加減百分點。超出目標範圍的界線會保留並列出錯誤，讓你修正。</div>
-        <div class="template-summary" id="templateOffsetPreview"></div>
-        <ul class="template-errors" id="templateApplyErrors" hidden></ul>
-      <div id="templateAdjustmentChoice" hidden>
-        <p>逐頁調整只適用於原掃描；請選擇如何處理後才套用。</p>
-        <label><input type="radio" name="templateAdjustment" value="keep"> 同一份 PDF 續做（保留轉正及裁切）</label><br>
-        <label><input type="radio" name="templateAdjustment" value="omit"> 另一份 PDF（不使用，須重新核對界線）</label>
-      </div>
-        <div class="template-actions">
-          <button class="btn primary" id="applyTemplateBtn" type="button">套用到目前題目表</button>
-          <button class="btn" id="cancelTemplateBtn" type="button">取消預覽</button>
-        </div>
-      </div>
-      <div class="template-confirm" id="replaceConfirm" hidden>
-        目前題目表有尚未匯出或儲存的界線。確認後會以範本覆蓋。
-        <button class="btn primary" id="confirmReplaceBtn" type="button">確認覆蓋</button>
-        <button class="btn" id="cancelReplaceBtn" type="button">取消</button>
-      </div>
-      <div class="saved-templates" id="savedTemplates" aria-label="已儲存的範本"></div>
-    </section>
-
-    <div class="workspace">
-      <aside class="panel preview">
-        <div class="panel-head">
-          <h2>頁面預覽</h2>
-          <span class="meta" id="pageMeta">未載入 PDF</span>
-        </div>
-        <div class="thumbs" id="thumbs">
-          <div class="empty">載入 PDF 後會顯示頁面縮圖</div>
-        </div>
-        <div class="page-view">
-          <canvas id="pageCanvas" aria-label="PDF 頁面預覽"></canvas>
-          <div class="empty" id="pageEmpty">選擇頁面後在這裡預覽</div>
-        </div>
-        <div class="page-help"><strong>提示：</strong>先在下方題目表選一題，再按「設定起點」或「設定終點」，最後在頁面上按一下。</div>
-      </aside>
-
-      <section class="main-column">
-        <div class="panel table-panel">
-          <div class="panel-head">
-            <div>
-              <h2>題目界線及檔名</h2>
-              <span class="meta">可直接編輯頁碼、百分比及檔名</span>
+  <div class="lt-workspace">
+    <main class="lt-layout hkdse-layout">
+      <section id="setupStage" class="setup-stage" aria-label="設定">
+        <div class="settings-column lt-settings">
+          <section class="panel hkdse-card" aria-labelledby="fileCardTitle">
+            <h2 id="fileCardTitle">PDF 檔案</h2>
+            <div class="drop-zone hkdse-dropzone" id="dropZone" tabindex="0" role="button" aria-label="拖放或選擇 PDF">
+              <strong class="drop-title">選擇或拖放 PDF</strong>
+              <span class="drop-hint">試卷只會在本機處理，不會上載。</span>
+              <input id="fileInput" type="file" accept="application/pdf,.pdf">
             </div>
-            <span class="meta" id="rowMeta">0 題</span>
-          </div>
-          <div class="boundary-bar">
-            <span id="selectionHint">未選取題目</span>
-            <button class="btn" id="startBtn" type="button" disabled>設定起點</button>
-            <button class="btn" id="endBtn" type="button" disabled>設定終點</button>
-            <button class="btn" id="clearBoundaryBtn" type="button" disabled>清除界線</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>題目 ID</th>
-                  <th>甲乙部</th>
-                  <th>起點<br>頁 / %</th>
-                  <th>終點<br>頁 / %</th>
-                  <th>輸出檔名（可改）</th>
-                  <th>狀態</th>
-                </tr>
-              </thead>
-              <tbody id="rows">
-                <tr><td colspan="6"><div class="empty">輸入題數後按「建立題目表」</div></td></tr>
-              </tbody>
-            </table>
-          </div>
+            <div class="file-line" id="fileLine">
+              <strong id="fileName"></strong>
+              <span id="fileMeta"></span>
+            </div>
+          </section>
+
+          <section class="panel hkdse-card" id="autoPanel" aria-labelledby="settingsTitle">
+            <h2 id="settingsTitle">試卷設定</h2>
+            <div class="settings-grid">
+              <div class="field">
+                <label for="paper">卷別</label>
+                <select id="paper">
+                  <option value="M2">M2</option><option value="M1">M1</option>
+                  <option value="P1">P1</option><option value="P2">P2</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="year">年份</label>
+                <input id="year" type="number" min="2000" max="2100" value="2012">
+              </div>
+              <div class="field">
+                <label for="language">語言</label>
+                <select id="language"><option value="zh">中文</option><option value="en">英文</option></select>
+              </div>
+              <div class="field">
+                <label for="kind">內容</label>
+                <select id="kind"><option value="q">題目</option><option value="a">評卷參考</option></select>
+              </div>
+              <div class="field">
+                <label for="autoFirst">第一題所在頁</label>
+                <input id="autoFirst" type="number" min="1" value="2">
+              </div>
+              <div class="field">
+                <label for="autoLast">最後一頁</label>
+                <input id="autoLast" type="number" min="1" placeholder="最後一頁">
+              </div>
+              <div class="field">
+                <label for="count">題數（可留空）</label>
+                <input id="count" type="number" min="1" max="200" placeholder="可留空">
+                <div class="hint">手動輸入的題數會用作比對；自動建議或範本填入的題數不會當成預期值。</div>
+              </div>
+            </div>
+            <div id="autoStatusSetupSlot"><p id="autoStatus" role="status" aria-live="polite"></p></div>
+          </section>
+
+          <details class="panel hkdse-details" id="advancedDetails">
+            <summary>進階設定</summary>
+            <div class="hkdse-details-body">
+              <div class="advanced-grid">
+                <div class="field" id="sectionField">
+                  <label for="sectionEnd">甲部最後題號</label>
+                  <input id="sectionEnd" type="number" min="0" max="200" value="8">
+                  <div class="hint" id="sectionHint">按卷別及年份預設；手動修改、套用範本後會保留，逐題可改。</div>
+                </div>
+                <div class="field">
+                  <label for="dpi">輸出 DPI</label>
+                  <select id="dpi"><option value="150">150</option><option value="200" selected>200</option><option value="250">250</option></select>
+                </div>
+                <div class="field">
+                  <label for="format">圖片格式</label>
+                  <select id="format"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+                </div>
+                <div class="field">
+                  <label for="leftPercent">左裁切位置 %</label>
+                  <input id="leftPercent" type="number" min="0" max="100" step="0.1" value="0">
+                  <div class="hint">頁面左至右，0 = 不裁切</div>
+                </div>
+                <div class="field">
+                  <label for="rightPercent">右裁切位置 %</label>
+                  <input id="rightPercent" type="number" min="0" max="100" step="0.1" value="100">
+                  <div class="hint">頁面左至右，100 = 不裁切</div>
+                </div>
+              </div>
+              <p class="setting-note" id="modeHint">題目界線由你確認；工具不會猜題號、課題或分數。跨頁題目可把起點及終點放在不同頁，輸出會拼成一張長圖。評卷參考須手動設定界線。</p>
+            </div>
+          </details>
+
+          <details class="panel hkdse-details template-panel" id="templateDetails">
+            <summary id="templateTitle">界線範本</summary>
+            <div class="hkdse-details-body">
+              <p>可匯出 JSON 或儲存到此瀏覽器；範本不包含 PDF 內容、檔案名稱或路徑。</p>
+              <div class="template-controls">
+                <div class="field">
+                  <label for="templateName">範本名稱</label>
+                  <input id="templateName" type="text" maxlength="100" placeholder="例如：M2 2026 中文題目">
+                </div>
+                <button class="btn btn-secondary" id="saveTemplateBtn" type="button">儲存到此瀏覽器</button>
+                <button class="btn btn-secondary" id="exportTemplateBtn" type="button">匯出範本 JSON</button>
+                <button class="btn btn-secondary" id="importTemplateBtn" type="button">匯入範本 JSON</button>
+                <input id="templateFileInput" type="file" accept="application/json,.json" hidden>
+              </div>
+              <div class="template-status" id="templateStatus" role="status" aria-live="polite"></div>
+              <div class="template-confirm" id="saveTemplateChoice" role="group" aria-live="polite" aria-labelledby="saveTemplateChoiceTitle" hidden>
+                <strong id="saveTemplateChoiceTitle">此範本 ID 已在瀏覽器清單中。請選擇儲存方式：</strong>
+                <button class="btn btn-secondary" id="overwriteTemplateBtn" type="button">覆蓋原範本</button>
+                <button class="btn btn-secondary" id="saveAsNewTemplateBtn" type="button">另存為新範本</button>
+                <button class="btn btn-secondary" id="cancelTemplateSaveBtn" type="button">取消</button>
+              </div>
+              <div class="template-preview" id="templatePreview" hidden>
+                <strong>範本預覽</strong>
+                <div class="template-summary" id="templateSummary"></div>
+                <div class="template-warning" id="templateWarning"></div>
+                <div class="template-offsets">
+                  <div class="field"><label for="pageOffsetInput">整體頁碼位移（整數）</label><input id="pageOffsetInput" type="number" step="1" value="0"></div>
+                  <div class="field"><label for="verticalOffsetInput">整體上下位移（百分點）</label><input id="verticalOffsetInput" type="number" min="-100" max="100" step="0.1" value="0"></div>
+                </div>
+                <div class="template-summary">頁碼位移會加到每個已設定的起點及終點頁；上下位移是加減百分點。超出目標範圍的界線會保留並列出錯誤，讓你修正。</div>
+                <div class="template-summary" id="templateOffsetPreview"></div>
+                <ul class="template-errors" id="templateApplyErrors" hidden></ul>
+                <div id="templateAdjustmentChoice" class="template-adjustment-choice" hidden>
+                  <p>逐頁調整只適用於原掃描；請選擇如何處理後才套用。</p>
+                  <label><input type="radio" name="templateAdjustment" value="keep"> 同一份 PDF 續做（保留轉正及裁切）</label>
+                  <label><input type="radio" name="templateAdjustment" value="omit"> 另一份 PDF（不使用，須重新核對界線）</label>
+                </div>
+                <div class="template-actions">
+                  <button class="btn btn-secondary" id="applyTemplateBtn" type="button">套用到目前題目表</button>
+                  <button class="btn btn-secondary" id="cancelTemplateBtn" type="button">取消預覽</button>
+                </div>
+              </div>
+              <div class="template-confirm" id="replaceConfirm" hidden>
+                <div class="template-confirm-choice"><span>目前題目表有尚未匯出或儲存的界線。確認後會以範本覆蓋。</span>
+                <button class="btn btn-secondary" id="confirmReplaceBtn" type="button">確認覆蓋</button>
+                <button class="btn btn-secondary" id="cancelReplaceBtn" type="button">取消</button>
+                </div>
+              </div>
+              <div class="saved-templates" id="savedTemplates" aria-label="已儲存的範本"></div>
+            </div>
+          </details>
         </div>
 
-        <div class="panel template-panel">
-          <h2>題目總覽圖</h2>
-          <button class="btn" id="overviewBtn" type="button">建立總覽圖</button>
-          <button class="btn" id="overviewDownload" type="button" disabled>下載總覽圖</button>
-          <p id="overviewStatus" role="status"></p>
-          <div id="overview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px"></div>
-        </div>
-        <div class="panel output-panel">
-          <div>
-            <h2>檢查及輸出</h2>
-            <p>所有題目的界線及檔名通過檢查後，才可以建立 ZIP。</p>
-            <div class="validation" id="validation">尚未建立題目表。</div>
-            <ul class="error-list" id="errorList" hidden></ul>
-            <div class="progress" id="progress"><i></i></div>
-          </div>
-          <div class="output-actions">
-            <button class="btn good" id="downloadOneBtn" type="button" disabled>下載目前一題</button>
-            <button class="btn primary" id="downloadZipBtn" type="button" disabled>下載逐題 ZIP</button>
-          </div>
+        <div class="setup-preview-slot" id="setupPreviewSlot">
+          <aside class="panel preview" id="pagePreview" aria-label="頁面預覽">
+            <div class="panel-head"><h2>頁面預覽</h2><span class="meta" id="pageMeta">未載入 PDF</span></div>
+            <div class="thumbs" id="thumbs" hidden></div>
+            <div class="page-view">
+              <canvas id="pageCanvas" aria-label="PDF 頁面預覽" hidden></canvas>
+              <div class="empty hkdse-setup-empty" id="pageEmpty">載入 PDF 後會顯示頁面預覽。</div>
+            </div>
+            <div class="page-help"><strong>提示：</strong>建立題目表後，可在「調整界線」設定起點及終點。</div>
+          </aside>
         </div>
       </section>
-    </div>
-    <p class="footnote"><strong>本階段範圍：</strong>只做本機 PDF 渲染、上下／左右裁切、跨頁拼接及改檔名；不連接 Google Drive，不寫入 HKDSE 主表，不進行正式 OCR、課題分類或 SVG 處理。P1 試題答題簿可作正式題目來源，但答題線是否保留由裁切界線決定。</p>
-  </main>
 
+      <section id="reviewStage" class="review-stage" hidden aria-label="核對">
+        <div class="review-summary">
+          <span id="reviewSummaryText"></span>
+          <button class="btn btn-secondary" id="editSettingsBtn" type="button">更改設定</button>
+        </div>
+        <div class="hkdse-tabs" role="tablist" aria-label="核對內容">
+          <button class="hkdse-tab" id="overviewTab" type="button" role="tab" aria-selected="true" aria-controls="overviewPanel" tabindex="0">總覽</button>
+          <button class="hkdse-tab" id="adjustTab" type="button" role="tab" aria-selected="false" aria-controls="adjustPanel" tabindex="-1">調整界線</button>
+        </div>
+        <section class="panel hkdse-tabpanel overview-panel" id="overviewPanel" role="tabpanel" aria-labelledby="overviewTab" tabindex="0">
+          <div class="overview-heading">
+            <h2>題目總覽</h2>
+            <div class="overview-actions">
+              <button class="btn btn-secondary" id="overviewBtn" type="button">更新總覽</button>
+              <button class="btn btn-secondary" id="overviewDownload" type="button" disabled>下載總覽圖</button>
+            </div>
+          </div>
+          <div id="autoStatusOverviewSlot"></div>
+          <p id="overviewStatus" role="status"></p>
+          <div id="overview"></div>
+        </section>
+        <section class="hkdse-tabpanel" id="adjustPanel" role="tabpanel" aria-labelledby="adjustTab" tabindex="0" hidden>
+          <div class="adjust-grid">
+            <div id="adjustPreviewSlot"></div>
+            <section class="main-column">
+              <div class="panel table-panel">
+                <div class="panel-head">
+                  <div><h2>題目界線及檔名</h2><span class="meta">可直接編輯頁碼、百分比及檔名</span></div>
+                  <span class="meta" id="rowMeta">0 題</span>
+                </div>
+                <div class="boundary-bar">
+                  <span id="selectionHint">未選取題目</span>
+                  <button class="btn btn-secondary" id="startBtn" type="button" aria-pressed="false" disabled>設定起點</button>
+                  <button class="btn btn-secondary" id="endBtn" type="button" aria-pressed="false" disabled>設定終點</button>
+                  <button class="btn btn-secondary" id="clearBoundaryBtn" type="button" disabled>清除界線</button>
+                </div>
+                <p class="boundary-help" id="boundaryHelp" hidden>點選模式已啟用；請在頁面預覽點選位置。</p>
+                <label class="adjustments-toggle"><input type="checkbox" id="useAdjustments" disabled> 使用自動轉正及逐頁左右裁切</label>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>題目 ID</th><th>甲乙部</th><th>起點<br>頁 / %</th><th>終點<br>頁 / %</th><th>輸出檔名（可改）</th><th>狀態</th></tr></thead>
+                    <tbody id="rows"><tr><td colspan="6"><div class="empty">輸入題數後按「手動建立題目表」</div></td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <footer class="lt-actionbar hkdse-actionbar">
+    <div class="lt-action-info">
+      <div id="setupActionInfo">選擇 PDF、填寫試卷設定，再按「自動建議界線」或手動建立題目表。</div>
+      <div id="reviewActionInfo" hidden>
+        <div class="validation" id="validation">尚未建立題目表。</div>
+        <details class="error-details" id="errorDetails" hidden>
+          <summary id="errorSummary">查看檢查項目</summary>
+          <ul class="error-list" id="errorList" hidden></ul>
+        </details>
+        <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      </div>
+    </div>
+    <div class="lt-action-buttons">
+      <button class="btn btn-secondary" id="resetBtn" type="button">清除並重新開始</button>
+      <button class="btn btn-secondary" id="returnReviewBtn" type="button" hidden>返回核對</button>
+      <div id="setupActionButtons">
+        <div class="template-confirm" id="autoConfirm" hidden><div class="auto-confirm-choice"><span>已有界線，確認覆蓋？</span>
+          <button class="btn btn-primary" id="autoConfirmBtn" type="button">確認覆蓋</button>
+          <button class="btn btn-secondary" id="autoDismiss" type="button">取消</button>
+        </div>
+        </div>
+        <button class="btn btn-secondary" id="buildBtn" type="button">手動建立題目表</button>
+        <button class="btn" id="autoCancel" type="button" hidden>取消處理</button>
+        <button class="btn btn-primary" id="autoBtn" type="button" disabled>自動建議界線</button>
+      </div>
+      <div id="reviewActionButtons" hidden>
+        <button class="btn btn-secondary" id="downloadOneBtn" type="button" disabled>下載目前一題</button>
+        <button class="btn btn-primary" id="downloadZipBtn" type="button" disabled>下載逐題 ZIP</button>
+      </div>
+    </div>
+  </footer>
   <script src="../_vendor/pdfjs-3.11.174/pdf.min.js"></script>
   <script src="../_vendor/pdfjs-3.11.174/pdf.worker.embedded.js"></script>
   <script src="../_vendor/jszip-3.10.1/jszip.min.js"></script>
@@ -807,13 +556,17 @@
         overviewRun: 0,
         overviewTimer: null,
         overviewActive: false,
-        pageViewToken: 0
+        pageViewToken: 0,
+        editingSettings: false,
+        reviewTab: "overview",
+        autoBusy: false
       };
 
       var $ = function (id) { return document.getElementById(id); };
       var dropZone = $("dropZone");
       var fileInput = $("fileInput");
       var fileLine = $("fileLine");
+      var pagePreview = $("pagePreview");
       var fileName = $("fileName");
       var fileMeta = $("fileMeta");
       var thumbs = $("thumbs");
@@ -909,7 +662,84 @@
       }
 
       function setStatus(text) {
-        setValidation(text, "");
+        var kind = arguments.length > 1 ? arguments[1] : "";
+        setValidation(text, kind);
+        $("setupActionInfo").textContent = text;
+      }
+
+      function setAutoStatus(text) {
+        var status = $("autoStatus");
+        var lines = String(text).split("\n");
+        var warningPattern = /(?:通常有|預期\s*\d+\s*題|請特別核對|橫向雙頁|找不到頁腳|有文字找不到題號|警告|略過)/;
+        var countWarning = lines.findIndex(function (line) { return /(?:預期\s*\d+\s*題|通常有\s*\d+[^，。]*題)/.test(line); });
+        var pinned = countWarning >= 0 ? countWarning : lines.findIndex(function (line) { return warningPattern.test(line); });
+        status.replaceChildren();
+        lines.forEach(function (line, index) {
+          var row = document.createElement("span");
+          var warning = warningPattern.test(line);
+          row.className = "auto-status-line" + (warning ? " is-warning-line" : "") +
+            (index === countWarning ? " is-count-warning" : "") +
+            (index === pinned ? " is-pinned" : "");
+          row.textContent = line + (index < lines.length - 1 ? "\n" : "");
+          status.appendChild(row);
+        });
+        status.classList.toggle("is-error", /失敗|沒有偵測到題目|超過 200 題/.test(text));
+        status.classList.toggle("is-warning", !status.classList.contains("is-error") && /警告|請核對|請特別核對|略過|通常有/.test(text));
+      }
+
+      function showPreviewIn(parentId) {
+        var parent = $(parentId);
+        if (parent && pagePreview.parentElement !== parent) parent.appendChild(pagePreview);
+      }
+
+      // 離開調整分頁即取消點選，避免之後誤改界線。
+      function cancelBoundaryMode() {
+        if (!state.boundaryMode) return;
+        state.boundaryMode = "";
+        updateSelection();
+        validate(false);
+      }
+
+      function setReviewTab(name, redraw) {
+        state.reviewTab = name === "adjust" ? "adjust" : "overview";
+        var isAdjust = state.reviewTab === "adjust";
+        if (!isAdjust) cancelBoundaryMode();
+        $("overviewTab").setAttribute("aria-selected", String(!isAdjust));
+        $("overviewTab").tabIndex = isAdjust ? -1 : 0;
+        $("adjustTab").setAttribute("aria-selected", String(isAdjust));
+        $("adjustTab").tabIndex = isAdjust ? 0 : -1;
+        $("overviewPanel").hidden = isAdjust;
+        $("adjustPanel").hidden = !isAdjust;
+        showPreviewIn(isAdjust ? "adjustPreviewSlot" : "setupPreviewSlot");
+        if (isAdjust && redraw !== false && state.pdf) {
+          requestAnimationFrame(function () { showPage(state.currentPage); });
+        }
+      }
+
+      function renderStage() {
+        var reviewing = !!(state.pdf && state.rows.length && !state.editingSettings);
+        if (!reviewing) cancelBoundaryMode();
+        $("autoConfirm").hidden = true;
+        $("replaceConfirm").hidden = true;
+        $("setupStage").hidden = reviewing;
+        $("reviewStage").hidden = !reviewing;
+        $("setupActionInfo").hidden = reviewing;
+        $("reviewActionInfo").hidden = !reviewing;
+        $("setupActionButtons").hidden = reviewing;
+        $("reviewActionButtons").hidden = !reviewing;
+        $("returnReviewBtn").hidden = !(state.editingSettings && state.pdf && state.rows.length);
+        if (reviewing) {
+          $("reviewSummaryText").textContent = [
+            state.file ? state.file.name : "PDF",
+            paper(), numberValue("year"), value("language") === "en" ? "英文" : "中文",
+            value("kind") === "a" ? "評卷參考" : "題目", value("format").toUpperCase()
+          ].join("・");
+          $("autoStatusOverviewSlot").appendChild($("autoStatus"));
+          setReviewTab(state.reviewTab, state.reviewTab === "adjust");
+        } else {
+          $("autoStatusSetupSlot").appendChild($("autoStatus"));
+          showPreviewIn("setupPreviewSlot");
+        }
       }
 
       function markTemplateDirty() {
@@ -1007,6 +837,9 @@
       }
 
       function showTemplatePreview(input) {
+        state.editingSettings = true;
+        $("templateDetails").open = true;
+        renderStage();
         var result = window.HkdseSplitTemplate.deserializeTemplate(input);
         if (!result.ok) {
           setTemplateStatus(result.errors.join("\n"), "bad");
@@ -1030,6 +863,7 @@
         }
         updateTemplateOffsetPreview();
         setTemplateStatus("範本已驗證。請預覽位移，再按「套用到目前題目表」。", "good");
+        requestAnimationFrame(function () { $("templatePreview").scrollIntoView({ block: "nearest" }); });
       }
 
       function reloadStoredTemplates() {
@@ -1290,15 +1124,13 @@
         $("sectionField").style.display = usesSection() ? "" : "none";
         clearOverview();
         state.rows = result.rows;
-        state.autoRun++;
-        $("autoCancel").hidden = true;
+        stopAutoRun();
         state.pageAdjustments = template.version === 2 && document.querySelector('input[name="templateAdjustment"]:checked')?.value === "keep"
           ? template.pageAdjustments.map(function (a) {
               return Object.assign({}, a, { page: a.page + Number($("pageOffsetInput").value) });
             }).filter(function (a) { return a.page >= 1 && a.page <= state.pageCount; }) : [];
         $("useAdjustments").checked = state.pageAdjustments.length > 0;
         $("useAdjustments").disabled = !state.pageAdjustments.length;
-        showPage(state.currentPage);
         state.selected = -1;
         state.boundaryMode = "";
         state.templateMeta = { id: template.id, createdAt: template.createdAt };
@@ -1310,6 +1142,11 @@
         updateSelection();
         validate(true);
         $("templatePreview").hidden = true;
+        state.editingSettings = false;
+        state.reviewTab = "overview";
+        renderStage();
+        clearOverview();
+        buildOverview();
         setTemplateStatus(result.errors.length
           ? "範本已套用；有 " + result.errors.length + " 項界線需在題目表修正。題目列已保留，未有自動刪除或截斷。"
           : "範本已套用，可以逐題微調界線。", result.errors.length ? "warn" : "good");
@@ -1317,9 +1154,11 @@
 
       function renderThumbs() {
         if (!state.pdf) {
-          thumbs.innerHTML = '<div class="empty">載入 PDF 後會顯示頁面縮圖</div>';
+          thumbs.replaceChildren();
+          thumbs.hidden = true;
           return;
         }
+        thumbs.hidden = false;
         thumbs.innerHTML = "";
         for (var i = 1; i <= state.pageCount; i += 1) {
           var button = document.createElement("button");
@@ -1328,7 +1167,11 @@
           button.dataset.page = String(i);
           button.innerHTML = '<canvas></canvas><span class="page-no">第 ' + i + ' 頁</span>';
           button.addEventListener("click", function () {
-            showPage(Number(this.dataset.page));
+            var pageNumber = Number(this.dataset.page);
+            if (!$("reviewStage").hidden) {
+              setReviewTab("adjust", false);
+              requestAnimationFrame(function () { showPage(pageNumber); });
+            } else showPage(pageNumber);
           });
           thumbs.appendChild(button);
           renderThumbnail(i, button.querySelector("canvas"));
@@ -1357,9 +1200,9 @@
       };
       var sectionHints = {
         P2: "卷二不使用此欄。",
-        P1: "預設 14；改卷別或年份時自動更新。手動修改或套用範本後會保留；逐題可改。",
-        M2: "改卷別或年份時按規則更新：2012–13 年為 10；2014、2024–25 年為 9；其餘為 8。手動修改或套用範本後會保留。",
-        M1: "改卷別或年份時預設為 8；手動修改或套用範本後會保留；逐題可改。"
+        P1: "P1 預設 14；改卷別或年份時自動更新。手動修改或套用範本後會保留；逐題可改。",
+        M2: "M2 改卷別或年份時按規則更新：2012–13 年為 10；2014、2024–25 年為 9；其餘為 8。手動修改或套用範本後會保留。",
+        M1: "M1 改卷別或年份時預設為 8；手動修改或套用範本後會保留；逐題可改。"
       };
       var usualCounts = {
         P2: "卷二通常有 45 題",
@@ -1375,9 +1218,9 @@
       }
 
       function updateAutoAvailability() {
-        $("autoBtn").disabled = !state.pdf;
+        $("autoBtn").disabled = !state.pdf || state.autoBusy;
         $("sectionHint").textContent = sectionHints[paper()] || "只作初始分類，逐題可改";
-        $("autoStatus").textContent = autoNotes[paper()] + "掃描品質可能影響結果，須逐題核對總覽。只按次序編號，不辨識題號數字。沒有封面的檔案請把第一題所在頁設為 1。";
+        setAutoStatus(autoNotes[paper()] + "掃描品質可能影響結果，須逐題核對總覽。只按次序編號，不辨識題號數字。沒有封面的檔案請把第一題所在頁設為 1。");
       }
 
       function adjustmentFor(pageNumber) {
@@ -1416,20 +1259,30 @@
         $("overviewStatus").textContent = "";
       }
 
+      // 中止進行中的自動建議，並放回被停用的按鈕。
+      function stopAutoRun() {
+        state.autoRun++;
+        state.autoBusy = false;
+        $("autoCancel").hidden = true;
+        $("autoConfirm").hidden = true;
+        $("buildBtn").disabled = false;
+      }
+
       async function suggestBoundaries() {
         if (!state.pdf) return;
         var first = Number($("autoFirst").value);
         var last = $("autoLast").value ? Number($("autoLast").value) : state.pageCount;
         if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last > state.pageCount || first > last) {
-          $("autoStatus").textContent = "請輸入有效的起始頁及最後一頁。"; return;
+          setAutoStatus("請輸入有效的起始頁及最後一頁。"); return;
         }
         var longPaper = paper() !== "P2";
         var pdf = state.pdf, token = ++state.autoRun, found = [], adjustments = [], notes = [], lastQuestionImage = null, lastQuestionPage = 0;
-        $("autoCancel").hidden = false; $("autoBtn").disabled = true;
+        state.autoBusy = true;
+        $("autoCancel").hidden = false; $("autoBtn").disabled = true; $("buildBtn").disabled = true;
         try {
           for (var n = first; n <= last; n++) {
             if (token !== state.autoRun || pdf !== state.pdf) return;
-            $("autoStatus").textContent = "正在處理第 " + n + " / " + last + " 頁";
+            setAutoStatus("正在處理第 " + n + " / " + last + " 頁");
             await new Promise(function (resolve) { setTimeout(resolve, 0); });
             var page = await pdf.getPage(n);
             var base = page.getViewport({ scale: 1 });
@@ -1458,7 +1311,7 @@
             notes.push("第 " + n + " 頁：" + result.questions.length + " 題" + (result.warnings.length ? "（" + result.warnings.join("；") + "）" : ""));
           }
           if (token !== state.autoRun || pdf !== state.pdf) return;
-          if (!found.length) { $("autoStatus").textContent = notes.join("\n") + "\n沒有偵測到題目。"; return; }
+          if (!found.length) { setAutoStatus(notes.join("\n") + "\n沒有偵測到題目。"); return; }
           // 最後有題號的一頁可能早於 PDF 的最後一頁。
           if (lastQuestionImage) {
             var finalResult = window.HkdseAutoDetect.detectPage(lastQuestionImage, { lastPage:true, leftmost:longPaper });
@@ -1468,7 +1321,7 @@
             });
           }
           notes.push.apply(notes, questionCountWarnings(paper(), found.length, state.userExpectedCount));
-          if (found.length > 200) { $("autoStatus").textContent = "偵測超過 200 題，請縮小頁碼範圍。"; return; }
+          if (found.length > 200) { setAutoStatus("偵測超過 200 題，請縮小頁碼範圍。"); return; }
           state.rows = found.map(function (q, i) {
             return { number:i+1, section:defaultSection(i+1), name:outputName(i+1), customName:false, customSection:false,
               start:{ page:q.page, percent:q.start }, end:{ page:q.page, percent:q.end }, warnings:q.warnings };
@@ -1476,15 +1329,22 @@
           state.pageAdjustments = adjustments;
           $("useAdjustments").disabled = false; $("useAdjustments").checked = true;
           setToolQuestionCount(found.length);
-          state.selected = -1; state.templateDirty = true; state.templateMeta = null;
+          state.selected = -1; state.boundaryMode = ""; state.templateDirty = true; state.templateMeta = null;
           clearOverview(); renderTable(); updateSelection(); validate(false);
-          await showPage(state.currentPage);
-          $("autoStatus").textContent = "已建議 " + found.length + " 題。請核對總覽。\n" + notes.join("\n");
+          state.editingSettings = false;
+          state.reviewTab = "overview";
+          renderStage();
+          setAutoStatus("已建議 " + found.length + " 題。請核對總覽。\n" + notes.join("\n"));
           await buildOverview();
         } catch (error) {
-          if (token === state.autoRun) $("autoStatus").textContent = "自動建議失敗：" + error.message;
+          if (token === state.autoRun) setAutoStatus("自動建議失敗：" + error.message);
         } finally {
-          if (token === state.autoRun) { $("autoCancel").hidden = true; $("autoBtn").disabled = !state.pdf; }
+          if (token === state.autoRun) {
+            state.autoBusy = false;
+            $("autoCancel").hidden = true;
+            $("buildBtn").disabled = false;
+            $("autoBtn").disabled = !state.pdf;
+          }
         }
       }
 
@@ -1498,15 +1358,17 @@
           for (var i = 0; i < rows.length; i++) {
             if (pdf !== state.pdf || run !== state.overviewRun) return;
             var row = rows[i], card = document.createElement("button");
-            card.className = "btn"; card.type = "button";
-            card.style.cssText = "display:flex;flex-direction:column;gap:6px;border:1px solid #8291a4;min-width:0";
-            var label = document.createElement("span"); label.textContent = row.name;
+            card.className = "overview-card"; card.type = "button";
+            var label = document.createElement("span"); label.className = "overview-label"; label.textContent = row.name;
             card.appendChild(label);
             if ((row.warnings || []).length) {
-              var note = document.createElement("small"); note.textContent = row.warnings.join("；"); card.appendChild(note);
+              var note = document.createElement("small"); note.className = "overview-warning"; note.textContent = row.warnings.join("；"); card.appendChild(note);
             }
             card.addEventListener("click", function (index) { return function () {
-              selectRow(index); var coord = parseCoord(state.rows[index], "start"); if (coord) showPage(coord.page);
+              selectRow(index);
+              var coord = parseCoord(state.rows[index], "start");
+              setReviewTab("adjust", false);
+              if (coord) requestAnimationFrame(function () { showPage(coord.page); });
             }; }(i));
             var image = null;
             try {
@@ -1572,12 +1434,16 @@
 
       $("autoBtn").addEventListener("click", function () {
         var has = state.rows.some(function (r) { return hasCoordinateValue(r.start.page) || hasCoordinateValue(r.end.page); });
-        if (has) $("autoConfirm").hidden = false; else suggestBoundaries();
+        if (has) {
+          $("autoConfirm").hidden = false;
+          requestAnimationFrame(function () { $("autoConfirmBtn").focus(); });
+        } else suggestBoundaries();
       });
       $("autoConfirmBtn").addEventListener("click", function () { $("autoConfirm").hidden = true; suggestBoundaries(); });
       $("autoDismiss").addEventListener("click", function () { $("autoConfirm").hidden = true; });
       $("autoCancel").addEventListener("click", function () {
-        state.autoRun++; $("autoCancel").hidden = true; updateAutoAvailability(); $("autoStatus").textContent = "已取消處理。";
+        state.autoRun++; state.autoBusy = false; $("autoCancel").hidden = true; $("buildBtn").disabled = false;
+        updateAutoAvailability(); setAutoStatus("已取消處理。");
       });
       $("useAdjustments").addEventListener("change", function () {
         setStatus("轉正及裁切設定已變更，請重新核對界線。", "warn");
@@ -1592,6 +1458,22 @@
         }
       }
       $("overviewBtn").addEventListener("click", buildOverview);
+      function activateTab(name, focus) {
+        setReviewTab(name, true);
+        if (focus) $(name === "adjust" ? "adjustTab" : "overviewTab").focus();
+      }
+      $("overviewTab").addEventListener("click", function () { activateTab("overview", false); });
+      $("adjustTab").addEventListener("click", function () { activateTab("adjust", false); });
+      $("overviewTab").addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault(); activateTab(event.key === "ArrowRight" ? "adjust" : "adjust", true);
+        }
+      });
+      $("adjustTab").addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault(); activateTab(event.key === "ArrowRight" ? "overview" : "overview", true);
+        }
+      });
       $("overviewDownload").addEventListener("click", function () {
         state.overviewSheets.forEach(function (canvas, index) {
           canvas.toBlob(function (blob) {
@@ -1622,6 +1504,15 @@
         $("pageMeta").textContent = "第 " + pageNumber + " / " + state.pageCount + " 頁";
       }
 
+      function clearPagePreview() {
+        state.pageViewToken += 1;
+        $("pageMeta").textContent = "未載入 PDF";
+        pageCanvas.hidden = true;
+        pageEmpty.hidden = false;
+        thumbs.replaceChildren();
+        thumbs.hidden = true;
+      }
+
       async function loadPdf(file) {
         if (!window.pdfjsLib) {
           setStatus("PDF.js 未能載入；請檢查網絡連線後重新整理。");
@@ -1631,18 +1522,22 @@
           setStatus("請選擇 PDF 檔案。", "bad");
           return;
         }
+        state.editingSettings = true;
+        renderStage();
         var countState = questionCountAfterPdfLoad(value("count"), state.countOrigin, state.userExpectedCount);
         $("count").value = countState.value;
         state.countOrigin = countState.origin;
         var token = ++state.loadingToken;
         state.autoRun++;
+        state.autoBusy = false;
+        $("buildBtn").disabled = false;
         $("autoCancel").hidden = true;
         try {
           setStatus("正在讀取 PDF...", "warn");
           var data = await file.arrayBuffer();
           var pdf = await window.pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise;
           if (token !== state.loadingToken) return;
-          state.autoRun++;
+          stopAutoRun();
           state.pageAdjustments = [];
           $("useAdjustments").checked = false;
           $("useAdjustments").disabled = true;
@@ -1661,18 +1556,40 @@
           $("autoLast").value = "";
           updateAutoAvailability();
           fileLine.classList.add("show");
+          dropZone.classList.add("lt-has-file");
+          dropZone.querySelector(".drop-title").textContent = "換檔案";
+          dropZone.setAttribute("aria-label", "換檔案");
           fileName.textContent = file.name;
           fileMeta.textContent = pdf.numPages + " 頁・" + Math.round(file.size / 1024) + " KB";
           renderThumbs();
+          renderStage();
           await showPage(1);
           if (state.pendingTemplate && !$('templatePreview').hidden) updateTemplateOffsetPreview();
           setStatus("PDF 已載入。請輸入題數，建立題目表。", "good");
+          $("setupActionInfo").textContent = "PDF 已載入。按「自動建議界線」，或填寫題數後手動建立題目表。";
         } catch (error) {
           if (token !== state.loadingToken) return;
+          stopAutoRun();
+          state.pageAdjustments = [];
+          $("useAdjustments").checked = false;
+          $("useAdjustments").disabled = true;
+          clearOverview();
+          state.rows = [];
+          state.selected = -1;
+          state.boundaryMode = "";
+          state.templateDirty = false;
+          state.templateMeta = null;
           state.file = null;
           state.pdf = null;
           state.pageCount = 0;
+          clearPagePreview();
+          updateAutoAvailability();
+          renderTable(); updateSelection(); validate(false);
           fileLine.classList.remove("show");
+          dropZone.classList.remove("lt-has-file");
+          dropZone.querySelector(".drop-title").textContent = "選擇或拖放 PDF";
+          dropZone.setAttribute("aria-label", "拖放或選擇 PDF");
+          renderStage();
           setStatus("PDF 讀取失敗：" + (error && error.message ? error.message : error), "bad");
         }
       }
@@ -1685,6 +1602,7 @@
         }
         if (!Number.isInteger(count) || count < 1 || count > 200) {
           setStatus("請輸入 1 至 200 的題數。", "bad");
+          $("count").focus();
           return;
         }
         state.rows = [];
@@ -1708,6 +1626,9 @@
         updateSelection();
         validate(false);
         setStatus("已建立 " + count + " 題。請先選一行，再按起點／終點到頁面上定位。", "warn");
+        state.editingSettings = false;
+        state.reviewTab = "adjust";
+        renderStage();
       }
 
       function sectionOptions(selected) {
@@ -1721,11 +1642,12 @@
 
       function coordHtml(row, side) {
         var coord = row[side];
+        var title = side === "start" ? "起點" : "終點";
         return '<div class="coord">' +
           '<input type="number" min="1" max="' + state.pageCount + '" step="1" ' +
-          'data-field="' + side + 'Page" value="' + escapeHtml(coord.page) + '" placeholder="頁">' +
+          'aria-label="第 ' + row.number + ' 題' + title + '頁碼" data-field="' + side + 'Page" value="' + escapeHtml(coord.page) + '" placeholder="頁">' +
           '<input type="number" min="0" max="100" step="0.1" ' +
-          'data-field="' + side + 'Percent" value="' + escapeHtml(coord.percent) + '" placeholder="%">' +
+          'aria-label="第 ' + row.number + ' 題' + title + '百分比" data-field="' + side + 'Percent" value="' + escapeHtml(coord.percent) + '" placeholder="%">' +
           '<small>頁碼 / 頁面高度百分比</small>' +
           "</div>";
       }
@@ -1733,22 +1655,22 @@
       function renderTable() {
         $("rowMeta").textContent = state.rows.length + " 題";
         if (!state.rows.length) {
-          rowsEl.innerHTML = '<tr><td colspan="6"><div class="empty">輸入題數後按「建立題目表」</div></td></tr>';
+          rowsEl.innerHTML = '<tr><td colspan="6"><div class="empty">輸入題數後按「手動建立題目表」</div></td></tr>';
           return;
         }
         rowsEl.innerHTML = state.rows.map(function (row, index) {
           var result = rowValidation(row, index);
           var sectionCell = usesSection()
-            ? '<select data-field="section">' + sectionOptions(row.section) + "</select>"
+            ? '<select aria-label="第 ' + row.number + ' 題所屬部份" data-field="section">' + sectionOptions(row.section) + "</select>"
             : '<span class="row-status muted">不適用</span>';
-          return '<tr data-index="' + index + '" class="' +
+          return '<tr data-index="' + index + '" aria-selected="' + String(index === state.selected) + '" class="' +
             (index === state.selected ? "selected " : "") +
             (result.length ? "invalid" : "") + '">' +
             "<td><span class=\"id\">" + escapeHtml(stableId(row.number)) + "</span></td>" +
             "<td>" + sectionCell + "</td>" +
             "<td>" + coordHtml(row, "start") + "</td>" +
             "<td>" + coordHtml(row, "end") + "</td>" +
-            '<td><input class="file-name" type="text" data-field="name" value="' +
+            '<td><input class="file-name" type="text" aria-label="第 ' + row.number + ' 題輸出檔名" data-field="name" value="' +
             escapeHtml(row.name) + '"></td>' +
             '<td><span class="row-status ' + (result.length ? "bad" : "muted") + '">' +
             (result.length ? result[0] : "可輸出") + "</span></td>" +
@@ -1833,7 +1755,11 @@
         errorListEl.innerHTML = errors.map(function (item) {
           return "<li>" + escapeHtml(item) + "</li>";
         }).join("");
-        errorListEl.hidden = !showErrors || !errors.length;
+        errorListEl.hidden = !errors.length;
+        var errorDetails = $("errorDetails");
+        errorDetails.hidden = !errors.length;
+        if (showErrors && errors.length) errorDetails.open = true;
+        $("errorSummary").textContent = errors.length ? "查看 " + errors.length + " 項檢查項目" : "查看檢查項目";
         $("downloadZipBtn").disabled = !state.pdf || !state.rows.length || errors.length > 0;
         $("downloadOneBtn").disabled = !state.pdf || state.selected < 0 || errors.length > 0;
         return errors;
@@ -1849,6 +1775,10 @@
         $("clearBoundaryBtn").disabled = !row;
         $("startBtn").classList.toggle("active", state.boundaryMode === "start");
         $("endBtn").classList.toggle("active", state.boundaryMode === "end");
+        $("startBtn").setAttribute("aria-pressed", String(state.boundaryMode === "start"));
+        $("endBtn").setAttribute("aria-pressed", String(state.boundaryMode === "end"));
+        $("boundaryHelp").hidden = !state.boundaryMode;
+        pagePreview.classList.toggle("boundary-active", !!state.boundaryMode);
       }
 
       function selectRow(index) {
@@ -1864,8 +1794,11 @@
         state.boundaryMode = state.boundaryMode === side ? "" : side;
         updateSelection();
         setStatus(state.boundaryMode
-          ? "請在第 " + state.currentPage + " 頁按一下，設定第 " + currentRow().number + " 題的" + (side === "start" ? "起點" : "終點") + "。"
+          ? "請在頁面預覽點選位置，設定第 " + currentRow().number + " 題的" + (side === "start" ? "起點" : "終點") + "。"
           : "已取消頁面點選模式。", "warn");
+        if (state.boundaryMode && window.matchMedia && window.matchMedia("(max-width: 1179.98px)").matches) {
+          requestAnimationFrame(function () { pagePreview.scrollIntoView({ block: "start", behavior: "smooth" }); });
+        }
       }
 
       pageCanvas.addEventListener("click", function (event) {
@@ -1956,12 +1889,25 @@
 
       updateAutomaticSectionEnd("paper");
       updateAutoAvailability();
+      renderStage();
       $("buildBtn").addEventListener("click", makeRows);
+
+      $("editSettingsBtn").addEventListener("click", function () {
+        state.editingSettings = true;
+        renderStage();
+        requestAnimationFrame(function () { if (state.pdf) showPage(state.currentPage); });
+      });
+      $("returnReviewBtn").addEventListener("click", function () {
+        state.editingSettings = false;
+        renderStage();
+      });
 
       ["paper", "year", "language", "kind", "format", "sectionEnd", "leftPercent", "rightPercent"].forEach(function (id) {
         $(id).addEventListener("change", function () {
           if (id === "paper") {
             state.autoRun++;
+            state.autoBusy = false;
+            $("buildBtn").disabled = false;
             $("autoCancel").hidden = true;
           }
           if (id === "sectionEnd") state.sectionEndCustomized = true;
@@ -1982,7 +1928,7 @@
 
       $("resetBtn").addEventListener("click", function () {
         state.loadingToken += 1;
-        state.autoRun++;
+        stopAutoRun();
         var countState = questionCountAfterPdfLoad(value("count"), state.countOrigin, state.userExpectedCount);
         $("count").value = countState.value;
         state.countOrigin = countState.origin;
@@ -1995,6 +1941,8 @@
         state.file = null;
         state.pdf = null;
         state.pageCount = 0;
+        state.editingSettings = false;
+        state.reviewTab = "overview";
         updateAutoAvailability();
         $("autoCancel").hidden = true;
         state.currentPage = 1;
@@ -2007,14 +1955,15 @@
         $("rightPercent").value = "100";
         fileInput.value = "";
         fileLine.classList.remove("show");
-        $("pageMeta").textContent = "未載入 PDF";
-        pageCanvas.hidden = true;
-        pageEmpty.hidden = false;
-        thumbs.innerHTML = '<div class="empty">載入 PDF 後會顯示頁面縮圖</div>';
+        dropZone.classList.remove("lt-has-file");
+        dropZone.querySelector(".drop-title").textContent = "選擇或拖放 PDF";
+        dropZone.setAttribute("aria-label", "拖放或選擇 PDF");
+        clearPagePreview();
         renderTable();
         updateSelection();
         validate(false);
         setStatus("已清除，可以載入另一份 PDF。", "");
+        renderStage();
       });
 
       dropZone.addEventListener("click", function () { fileInput.click(); });
